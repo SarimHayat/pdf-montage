@@ -145,12 +145,15 @@ not to upload private documents. Set `GEMINI_TIER=paid` once billing is enabled 
 | `CHAT_PER_DAY` | 500 | Chat questions per day for the whole site (0 = no limit) |
 | `TRUSTED_PROXY_HOPS` | 0 | Number of proxies in front of the server (1 on Hugging Face/Render), so each visitor is counted separately |
 
-## Before putting this on the public internet
+## Security and privacy
 
-- **HTML to PDF** opens web pages from the server. Addresses on private networks are refused,
-  but a public page (or an uploaded HTML file) can still load other resources. Run it in the Docker
-  container, on a machine with nothing sensitive on its local network.
-- **AI tools** cost money per document. Chat with PDF has limits per visitor and per day (above); set
-  `TRUSTED_PROXY_HOPS=1` behind a proxy, or all visitors share one limit. The limits are kept in memory
-  and reset when the server restarts. The AI Summarizer and Translate PDF have no limits yet.
-- Uploaded files are stored in a temporary folder and deleted after each request.
+- **Files are never kept.** Server tools process each upload in a private temporary folder that is deleted as soon
+  as the result is sent, or straight away if the job fails.
+- **HTML to PDF is protected against SSRF:** addresses on private networks are refused. For extra isolation, run the
+  server in the included Docker container.
+- **AI usage is rate-limited** per visitor and per day, so the free tier can't be abused. Behind a proxy, set
+  `TRUSTED_PROXY_HOPS=1` so each visitor is counted separately.
+- **API keys are never stored in the code:** they live in Cloudflare secrets and environment variables.
+
+> **Self-hosting note:** on the Python server, the chat limits are kept in memory and reset on restart, and the AI
+> Summarizer and Translate PDF are not rate-limited, so add your own limits before opening them to the public.
