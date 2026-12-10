@@ -1,0 +1,82 @@
+# PDF Montage
+
+Free PDF tools. Most run in the browser; a few need this small Python server.
+
+## Run it
+
+- **Windows:** double-click `run.bat`. The first run installs everything (a few minutes), then opens http://localhost:8000.
+- **Mac/Linux:** `./run.sh`
+- **Docker:** `docker compose up --build` (includes LibreOffice, Ghostscript and Chromium, so every tool works).
+
+Opening `app/static/index.html` directly (without the server) still works for all the browser tools.
+The server tools are hidden in that case.
+
+## Which tools need what
+
+The page asks the server (`/api/health`) which tools work and hides the others.
+
+| Tools | Runs in | Needs |
+|---|---|---|
+| Merge, Split, Organize, Remove, Extract, Rotate, Crop, Page numbers, Compress, Images to PDF, Scan to PDF, PDF to JPG/PNG, JPG to PNG, Resize/Crop image, Edit, Sign, Watermark, Redact, Compare | Browser | nothing |
+| Unicode ⇄ InPage, Custom workflow (unless it includes a server step), Fill form, Flatten, Grayscale, PDF to Text, Extract images, Image to JPG, Compress image | Browser | nothing |
+| HEIC to JPG (and HEIC photos in every image tool) | Browser | internet on first use in Chrome/Edge/Firefox (downloads heic2any from jsDelivr); Safari needs nothing |
+| OCR PDF, JPG to Word | Browser | internet on first use (downloads Tesseract.js and the language data from jsDelivr) |
+| Repair, Protect, Unlock, PDF to Word/Excel/PowerPoint | Server | the Python packages in `requirements.txt` |
+| Word/PowerPoint/Excel to PDF, Word to JPG | Server | [LibreOffice](https://www.libreoffice.org) |
+| PDF to PDF/A | Server | [Ghostscript](https://ghostscript.com) |
+| HTML to PDF | Server | Chrome, Chromium or Edge |
+| AI Summarizer, Translate PDF | Server + Claude API | Anthropic credentials (below) |
+| Chat with PDF | Server + Claude **or** Gemini API | Anthropic credentials, or a `GEMINI_API_KEY` (below) |
+
+### AI tools
+
+They send the PDF to Claude (Anthropic's API) and are billed to your Anthropic account.
+Before starting the server, either run `ant auth login` or set an API key:
+
+```
+set ANTHROPIC_API_KEY=sk-ant-...      (Windows)
+export ANTHROPIC_API_KEY=sk-ant-...   (Mac/Linux)
+```
+
+The model defaults to `claude-opus-5-5`; change it with the `AI_MODEL` environment variable.
+The summarizer accepts up to 600 pages / 30 MB; the translator up to 300 pages (sent in 10-page parts).
+
+### Chat with PDF on Google Gemini
+
+The browser extracts the PDF's text and sends only the text plus the questions. If Anthropic credentials are set,
+Claude answers; otherwise, if `GEMINI_API_KEY` is set (get one at aistudio.google.com), Gemini answers.
+`AI_CHAT_PROVIDER=gemini` forces Gemini when both are set.
+
+**Gemini's free tier comes with conditions (Google's API terms, checked December 2026):**
+Google may use what's sent to improve its products and human reviewers may read it; the terms say not to send
+sensitive, confidential or personal information; and apps serving users in the EEA, UK or Switzerland must use paid
+service. Free-tier rate limits are also low. While `GEMINI_TIER` is `free` (the default), the chat page warns users
+not to upload private documents. Set `GEMINI_TIER=paid` once billing is enabled on the Google project.
+
+## Settings (environment variables)
+
+| Name | Default | Meaning |
+|---|---|---|
+| `MAX_UPLOAD_MB` | 50 | Largest upload |
+| `CONVERT_TIMEOUT_S` | 90 | Time limit per conversion |
+| `MAX_PARALLEL` | 2 | Conversions running at once |
+| `SELF_URL` | http://127.0.0.1:8000 | How the HTML to PDF browser reaches this server; change it if you use another port |
+| `AI_MODEL` | claude-opus-5-5 | Claude model for the AI tools |
+| `GEMINI_API_KEY` | (none) | Turns on Chat with PDF via Gemini |
+| `GEMINI_MODEL` | gemini-3.5-flash-lite | Gemini model for the chat (gemini-4-hydrogen allows only ~20 free requests/day) |
+| `GEMINI_FALLBACK_MODEL` | gemini-4-hydrogen | Used when the main model is overloaded or out of quota |
+| `GEMINI_TIER` | free | `free` shows the privacy warning; set `paid` when billing is on |
+| `AI_CHAT_PROVIDER` | (auto) | `claude` or `gemini`, when both are set up |
+| `CHAT_PER_HOUR` | 20 | Chat questions per visitor per hour (0 = no limit) |
+| `CHAT_PER_DAY` | 500 | Chat questions per day for the whole site (0 = no limit) |
+| `TRUSTED_PROXY_HOPS` | 0 | Number of proxies in front of the server (1 on Hugging Face/Render), so each visitor is counted separately |
+
+## Before putting this on the public internet
+
+- **HTML to PDF** opens web pages from the server. Addresses on private networks are refused,
+  but a public page (or an uploaded HTML file) can still load other resources. Run it in the Docker
+  container, on a machine with nothing sensitive on its local network.
+- **AI tools** cost money per document. Chat with PDF has limits per visitor and per day (above); set
+  `TRUSTED_PROXY_HOPS=1` behind a proxy, or all visitors share one limit. The limits are kept in memory
+  and reset when the server restarts. The AI Summarizer and Translate PDF have no limits yet.
+- Uploaded files are stored in a temporary folder and deleted after each request.

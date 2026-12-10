@@ -1,0 +1,17 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+
+# Library files are linked with ?v=<content hash>, so a changed file gets a new address.
+/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker must always be checked for a newer copy.
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600

@@ -1,0 +1,29 @@
+{
+  // PDF Montage on Cloudflare Workers (free plan): static site + Chat with PDF.
+  "name": "pdf-montage",
+  "main": "./src/worker.js",
+  "compatibility_date": "2026-12-08",
+  // Reads the tool list from index.html into src/tools.json (each tool's address, title, description).
+  "build": { "command": "node build-tools.mjs" },
+  "assets": {
+    "directory": "../app/static",
+    "binding": "ASSETS",
+    // The Worker also adds the canonical address to the homepage. Tool addresses (/merge-pdf), the sitemap
+    // and robots.txt aren't files, so they reach the Worker anyway.
+    "run_worker_first": ["/api/*", "/"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CHAT_LIMITER", "class_name": "ChatLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatLimiter"] }],
+  "vars": {
+    // Free tier: gemini-4-hydrogen allows only ~20 requests/day, so the lighter model goes first.
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_FALLBACK_MODEL": "gemini-4-hydrogen",
+    "GEMINI_TIER": "free",
+    "CHAT_PER_HOUR": "20",
+    "CHAT_PER_DAY": "500"
+  },
+  "observability": { "enabled": true }
+  // GEMINI_API_KEY is a secret: set it with `npx wrangler secret put GEMINI_API_KEY`, never here.
+}

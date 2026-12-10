@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Small-size cut for 16-32 px: wider page, fatter drips, no text lines (they merge when tiny) -->
+  <defs>
+    <linearGradient id="melt" x1="0.9" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#FFA24A"/><stop offset=".5" stop-color="#FF5A54"/><stop offset="1" stop-color="#B8261F"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#melt)" d="M60 16H196A24 24 0 0 1 220 40V178A14 14 0 0 1 192 178V170Q192 156 178 156H174Q160 156 160 170V196A18 18 0 0 1 124 196V170Q124 156 110 156H96Q84 156 84 170V218A24 24 0 0 1 36 218V40A24 24 0 0 1 60 16Z"/>
+  <circle cx="142" cy="236" r="14" fill="url(#melt)"/>
+</svg>
