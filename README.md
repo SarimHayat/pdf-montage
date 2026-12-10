@@ -1,8 +1,82 @@
 # PDF Montage
 
-Free PDF tools. Most run in the browser; a few need this small Python server.
+**Free PDF and image tools that work on your device.** 50 tools for merging, splitting, compressing, converting,
+signing and editing PDFs. Most of them never upload your files: they run entirely in your browser.
 
-## Run it
+**Live site: [pdf-montage.pdfmontage.workers.dev](https://pdf-montage.pdfmontage.workers.dev)**
+
+![PDF Montage home page](docs/screenshots/home.png)
+
+## Why it is different
+
+Most online PDF sites upload every file to their servers. PDF Montage does the work in the browser instead, so
+documents stay on the user's phone or computer. Every tool says plainly where the file goes before anything is added:
+
+- **Stays on this device:** 35 tools, which also work offline once the site has loaded.
+- **Sent to our server, deleted right after:** 12 tools that need LibreOffice, Ghostscript or pikepdf.
+- **Read by an AI:** 3 tools (summarize, translate, chat), with a clear warning.
+
+## Features
+
+- **50 tools** in seven groups: organize, optimize, convert to and from PDF, image tools, edit and security, AI.
+- **Visual editors:** drag to reorder pages, click pages to remove or rotate, live previews for watermarks,
+  page numbers and headers, a crop editor, signature placement and redaction.
+- **Before/after slider** on the result screen for Compress, Grayscale and Compress image.
+- **Installable app (PWA):** works offline, and files can be shared to it from other apps on Android.
+- **Chat with PDF** using Google Gemini, with per-visitor and per-day limits.
+- **Unicode ⇄ InPage** converter for Urdu text, which mainstream PDF sites don't offer.
+- **One screen per step:** a two-column workspace with the main button always in view, and a compact done screen.
+- **Light and dark mode**, keyboard shortcuts, search with Ctrl+K, and reduced-motion support.
+- **Privacy policy** that lists exactly what each tool does with a file.
+
+## Screenshots
+
+| Workspace | Before and after |
+|---|---|
+| ![Merge tool with two files](docs/screenshots/tool-workspace.png) | ![Grayscale result with compare slider](docs/screenshots/before-after.png) |
+| **Dark mode** | **All tools** |
+| ![Compress tool in dark mode](docs/screenshots/dark-mode.png) | ![The tools grid](docs/screenshots/all-tools.png) |
+
+| Phone | Phone result |
+|---|---|
+| <img src="docs/screenshots/phone-home.png" width="260" alt="Home page on a phone"> | <img src="docs/screenshots/phone-done.png" width="260" alt="Result screen on a phone"> |
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Front end | Plain HTML, CSS and JavaScript in one page, no framework |
+| PDF work in the browser | [pdf-lib](https://pdf-lib.js.org), [PDF.js](https://mozilla.github.io/pdf.js/), JSZip, Tesseract.js (OCR), heic2any |
+| Hosting | [Cloudflare Workers](https://workers.cloudflare.com) with static assets, a Durable Object for chat rate limits |
+| AI | Google Gemini (Chat with PDF); Anthropic Claude (summarize and translate, on the Python server) |
+| Server tools | Python [FastAPI](https://fastapi.tiangolo.com), LibreOffice, Ghostscript, pikepdf, Docker |
+| Offline | Service worker and web app manifest |
+
+## Project structure
+
+```
+app/
+  static/          the website (index.html, privacy.html, service worker, icons, libraries)
+  main.py          Python server for the server tools and AI tools
+cloudflare/        Cloudflare Worker: serves the site, tool pages, sitemap and Chat with PDF
+docs/screenshots/  images for this README
+Dockerfile         full server with LibreOffice, Ghostscript and Chromium
+run.bat, run.sh    start the site locally
+```
+
+## Deploy to Cloudflare
+
+```
+cd cloudflare
+npm install
+npx wrangler secret put GEMINI_API_KEY    # only needed for Chat with PDF
+npx wrangler deploy
+```
+
+The Worker hosts the website and Chat with PDF. Tools that need the Python server are hidden automatically when
+no server is available.
+
+## Run it yourself
 
 - **Windows:** double-click `run.bat`. The first run installs everything (a few minutes), then opens http://localhost:8000.
 - **Mac/Linux:** `./run.sh`
