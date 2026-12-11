@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -46,7 +46,9 @@ CHAT_PER_DAY = int(os.getenv("CHAT_PER_DAY", "500"))    # questions per day for 
 # Behind a reverse proxy (Hugging Face, Render, nginx) every request comes from the proxy's address,
 # so the visitor's address is read from X-Forwarded-For. Set this to the number of proxies in front
 # of the server (usually 1). Leave 0 when visitors connect directly, or they could fake the header.
-TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "0"))
+# On Hugging Face Spaces (which sets SPACE_ID) every visitor arrives through its proxy, so the default is 1
+# there; otherwise everyone would share one rate limit. Check it with /api/_whoami.
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "1" if os.getenv("SPACE_ID") else "0"))
 CHAT_MAX_CHARS = 400_000
 # Server tools (conversions etc.): jobs per visitor per hour, and how many may run or wait at once.
 JOBS_PER_HOUR = int(os.getenv("JOBS_PER_HOUR", "60"))
@@ -84,6 +86,12 @@ _jobs_in_flight = 0
 async def guard(request: Request, call_next):
     """Limits server tool jobs (before the upload is read) and adds security headers to every response."""
     global _jobs_in_flight
+    if request.method == "POST" and request.url.path.startswith("/api/"):
+        # Other websites can't use the tools or the chat through their visitors' browsers.
+        origin = request.headers.get("origin")
+        if origin and urlparse(origin).netloc != request.headers.get("host", ""):
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "Requests from other websites aren't allowed."}, status_code=403)
     is_job = (request.method == "POST" and request.url.path.startswith("/api/")
               and request.url.path != "/api/ai-chat")  # the chat has its own limits
     if is_job:
@@ -214,8 +222,13 @@ async def save_upload(file: UploadFile, job: Path, allowed: set[str]) -> Path:
 
 
 async def run_job(file: UploadFile | None, allowed: set[str], work, background: BackgroundTasks,
-                  out_name: str, media: str, limit: bool = True):
-    """Save the upload in a private temp folder, run work(src, job) -> output path, then delete everything."""
+                  out_name: str, media: str, limit: bool = True, in_memory: bool = False):
+    """Save the upload in a private temp folder, run work(src, job) -> output path, then delete everything.
+
+    Results are always sent from memory, without a Content-Disposition header. After the server has
+    launched Chrome (HTML to PDF) on Windows, browsers drop any reply that carries that header, retry the
+    upload twice and end with an empty 204. The page names the file itself, so the header isn't needed.
+    in_memory is kept so existing calls still read the same; out_name is unused for the same reason."""
     job = Path(tempfile.mkdtemp(prefix="job_"))
     try:
         src = await save_upload(file, job, allowed) if file is not None else None
@@ -232,8 +245,12 @@ async def run_job(file: UploadFile | None, allowed: set[str], work, background: 
     except BaseException:
         shutil.rmtree(job, ignore_errors=True)
         raise
-    background.add_task(shutil.rmtree, job, True)
-    return FileResponse(out, media_type=media, filename=out_name)
+    # Every result goes back from memory with no Content-Disposition header (see the docstring): the page
+    # names each download itself, and on Windows a header-carrying reply after HTML to PDF made browsers
+    # resend the upload three times.
+    data = Path(out).read_bytes()
+    shutil.rmtree(job, ignore_errors=True)
+    return Response(data, media_type=media)
 
 
 def stem(file: UploadFile | None, default: str = "file") -> str:
@@ -259,7 +276,7 @@ async def convert(background: BackgroundTasks, file: UploadFile = File(...)):
             raise HTTPException(422, "Couldn't convert this file. It may be corrupted.")
         return src.with_suffix(".pdf")
 
-    return await run_job(file, OFFICE, work, background, stem(file) + ".pdf", MIME["pdf"])
+    return await run_job(file, OFFICE, work, background, stem(file) + ".pdf", MIME["pdf"], in_memory=True)
 
 
 # ---------------------------------------------------------------- repair / protect / unlock (pikepdf)
@@ -321,16 +338,25 @@ async def unlock(background: BackgroundTasks, file: UploadFile = File(...), pass
 
 # ---------------------------------------------------------------- PDF -> Word / Excel / PowerPoint
 @app.post("/api/to-docx")
-async def to_docx(background: BackgroundTasks, file: UploadFile = File(...)):
+async def to_docx(background: BackgroundTasks, file: UploadFile = File(...), mode: str = Form("edit")):
+    # "edit": rebuilt as normal Word headings, paragraphs, lists and tables (easy to edit).
+    # "exact": pdf2docx copies the page layout more closely, but is harder to edit.
     def work(src: Path, job: Path):
-        from pdf2docx import Converter
+        from app.pdf_docx import convert_editable, repair_docx
         out = job / "out.docx"
         try:
-            cv = Converter(str(src))
-            try:
-                cv.convert(str(out))
-            finally:
-                cv.close()
+            if mode == "exact":
+                from pdf2docx import Converter
+                cv = Converter(str(src))
+                try:
+                    cv.convert(str(out))
+                finally:
+                    cv.close()
+                repair_docx(out)
+            else:
+                convert_editable(src, out)
+        except PermissionError:
+            raise HTTPException(400, "This PDF is password protected. Unlock it first.")
         except Exception:
             raise HTTPException(422, "Couldn't convert this PDF. If it's password protected, unlock it first.")
         return out
@@ -390,17 +416,27 @@ async def to_pptx(background: BackgroundTasks, file: UploadFile = File(...)):
         try:
             prs = Presentation()
             w, h = pdf[0].get_size()  # points; 1 pt = 12700 EMU
-            prs.slide_width, prs.slide_height = Emu(int(w * 12700)), Emu(int(h * 12700))
+            # PowerPoint slides can be at most 56 inches (4032 pt) a side: shrink bigger pages to fit.
+            fit = min(1.0, 4032 / max(w, h, 1))
+            prs.slide_width, prs.slide_height = Emu(int(w * fit * 12700)), Emu(int(h * fit * 12700))
             blank = prs.slide_layouts[6]
             for i in range(len(pdf)):
                 page = pdf[i]
-                img = page.render(scale=2).to_pil()
+                pw, ph = page.get_size()
+                # Twice the page size, but never more than 4000 px a side (a poster-size page would need GBs).
+                img = page.render(scale=min(2.0, 4000 / max(pw, ph, 1))).to_pil()
                 buf = io.BytesIO()
                 img.convert("RGB").save(buf, "JPEG", quality=88)
                 buf.seek(0)
                 slide = prs.slides.add_slide(blank)
                 slide.shapes.add_picture(buf, 0, 0, prs.slide_width, prs.slide_height)
             prs.save(out)
+        except HTTPException:
+            raise
+        except MemoryError:
+            raise HTTPException(422, "This PDF is too large to turn into slides. Split it into smaller parts first.")
+        except Exception:
+            raise HTTPException(422, "Couldn't turn this PDF into slides. Try Repair PDF first.")
         finally:
             pdf.close()
         return out
@@ -441,7 +477,7 @@ async def pdfa(background: BackgroundTasks, file: UploadFile = File(...)):
             raise HTTPException(422, "Couldn't convert this PDF. If it's password protected, unlock it first.")
         return out
 
-    return await run_job(file, {".pdf"}, work, background, stem(file) + "-pdfa.pdf", MIME["pdf"])
+    return await run_job(file, {".pdf"}, work, background, stem(file) + "-pdfa.pdf", MIME["pdf"], in_memory=True)
 
 
 # ---------------------------------------------------------------- HTML / web page -> PDF (headless Chrome or Edge)
@@ -455,6 +491,24 @@ def serve_uploaded_page(token: str):
     if not p or not p.exists():
         raise HTTPException(404)
     return HTMLResponse(p.read_bytes(), headers={"Cache-Control": "no-store"})
+
+
+_egress = None
+_egress_lock = __import__("threading").Lock()
+_SELF = urlparse(SELF_URL)
+_PAGE_PATH = re.compile(r"/api/_page/[A-Za-z0-9_-]+")
+
+
+def egress_proxy():
+    """Started on first use. The only local address it lets Chrome load is an uploaded page on this server."""
+    global _egress
+    with _egress_lock:
+        if _egress is None:
+            from app.egress_proxy import EgressProxy
+            own_port = _SELF.port or (443 if _SELF.scheme == "https" else 80)
+            _egress = EgressProxy(lambda host, port, path: host == _SELF.hostname and port == own_port
+                                  and bool(_PAGE_PATH.fullmatch(path)))
+    return _egress
 
 
 def check_public_url(url: str) -> str:
@@ -491,8 +545,11 @@ async def html_to_pdf(background: BackgroundTasks, file: UploadFile | None = Fil
             _html_pages[token] = src
             target = f"{SELF_URL}/api/_page/{token}"
         out = job / "out.pdf"
+        # Every request Chrome makes goes through the egress proxy, which refuses private addresses.
+        # "<-loopback>" stops Chrome sending 127.0.0.1 straight past the proxy.
         cmd = [chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--no-pdf-header-footer",
                "--hide-scrollbars", "--run-all-compositor-stages-before-draw", "--virtual-time-budget=8000",
+               f"--proxy-server=http://127.0.0.1:{egress_proxy().port}", "--proxy-bypass-list=<-loopback>",
                f"--user-data-dir={job / 'browser'}", f"--print-to-pdf={out}", target]
         if sys.platform.startswith("linux"):
             cmd.insert(1, "--no-sandbox")
@@ -505,7 +562,7 @@ async def html_to_pdf(background: BackgroundTasks, file: UploadFile | None = Fil
         return out
 
     # Not inside the shared gate: the browser calls back into this server for uploaded pages.
-    return await run_job(file, {".html", ".htm"}, work, background, name, MIME["pdf"], limit=False)
+    return await run_job(file, {".html", ".htm"}, work, background, name, MIME["pdf"], limit=False, in_memory=True)
 
 
 # ---------------------------------------------------------------- AI tools (Claude)

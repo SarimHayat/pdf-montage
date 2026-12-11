@@ -236,6 +236,12 @@ export default {
           chat: on ? { provider: "gemini", freeTier: (env.GEMINI_TIER || "free").toLowerCase() !== "paid" } : null,
         }));
       }
+      if (request.method === "POST" && url.pathname.startsWith("/api/")) {
+        // Other websites can't spend the chat's daily quota through their visitors' browsers.
+        const origin = request.headers.get("Origin");
+        let host = null; try { host = origin && new URL(origin).host; } catch { host = "invalid"; }
+        if (origin && host !== url.host) throw new HttpError(403, "Requests from other websites aren't allowed.");
+      }
       if (url.pathname === "/api/ai-chat" && request.method === "POST") return securityHeaders(await chat(request, env));
       if (url.pathname.startsWith("/api/")) throw new HttpError(503, "This tool isn't available on this server.");
       return env.ASSETS.fetch(request);

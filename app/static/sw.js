@@ -1,7 +1,7 @@
 // PDF Montage service worker: makes the site installable, keeps it working offline, and receives files
 // shared to the installed app. Bump VERSION when this file changes; the page's HTML is always fetched fresh
 // when online, so a deploy shows up without waiting for this file to update.
-const VERSION = "2026-12-10c";
+const VERSION = "2026-12-11a";
 const SHELL = "pm-shell-" + VERSION, RUNTIME = "pm-runtime-" + VERSION, SHARE = "pm-share";
 const RUNTIME_MAX = 80;
 // Libraries and fonts with a version in their address never change: serve from the cache first.

@@ -6,6 +6,11 @@
 <title>PDF Montage – merge, split, compress and convert</title>
 <meta name="description" content="Free PDF and image tools: merge, split, compress, convert, sign and more. Most tools run right in your browser.">
 <meta name="theme-color" content="#F5F6F8">
+<script>
+// Installed app (Android/desktop): show the opening screen once per launch, before anything else paints.
+try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.getItem("pm-launch")) {
+  sessionStorage.setItem("pm-launch", "1"); document.documentElement.classList.add("launch"); } } catch (e) {}
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="PDF Montage: merge, split, compress and convert">
 <meta property="og:description" content="Free PDF and document tools. Most run in your browser, so your files are never uploaded.">
@@ -119,7 +124,7 @@
   .small { font:inherit; font-size:.88rem; background:var(--field); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 14px; min-height:44px; min-width:44px; cursor:pointer; }
   .small:hover:not(:disabled) { border-color:var(--accent); } .small:disabled { opacity:.35; cursor:default; }
   .small[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-  .optbox { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px; display:grid; gap:18px; }
+  .optbox { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
   .optbox:empty { display:none; }
   fieldset { border:0; padding:0; margin:0; }
   legend,.lbl { font-weight:700; margin-bottom:6px; padding:0; display:block; }
@@ -129,6 +134,22 @@
   input[type=range] { width:100%; max-width:360px; display:block; }
   output { font-weight:400; color:var(--muted); } .hint { color:var(--muted); font-size:.9rem; margin:4px 0 0; }
   .sigpad { display:block; width:100%; max-width:560px; height:auto; margin:10px 0 6px; background:#fff; border:1px solid var(--line); border-radius:8px; touch-action:none; cursor:crosshair; }
+  .sigpad[hidden] { display:none; }
+  .sigcolors { display:flex; align-items:center; gap:10px; margin:12px 0 4px; }
+  .sigcol-l { font-size:.85rem; font-weight:600; color:var(--muted); margin-right:2px; }
+  .sigswatch { width:30px; height:30px; border-radius:50%; padding:0; border:2px solid var(--panel); background:var(--sw); box-shadow:0 0 0 1px var(--line); cursor:pointer; transition:transform .15s, box-shadow .15s; }
+  .sigswatch:hover { transform:scale(1.08); }
+  .sigswatch[aria-checked="true"] { box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+  .sigswatch:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+  .signame { width:100%; max-width:560px; margin:10px 0 12px; font-size:1rem; }
+  .sigfonts { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap:10px; max-width:760px; }
+  @media (max-width:640px) { .sigfonts { grid-template-columns:repeat(auto-fill, minmax(min(128px, 100%), 1fr)); } }
+  .sigfont { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:12px 14px 10px; border-radius:12px; border:1.5px solid var(--line); background:#fff; text-align:left; cursor:pointer; transition:border-color .15s, box-shadow .15s, transform .15s; }
+  .sigfont:hover { border-color:var(--muted); transform:translateY(-1px); }
+  .sigfont[aria-checked="true"] { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .sigfont b { display:block; width:100%; font-size:1.9rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sigfont small { font-size:.75rem; font-weight:600; color:#566377; }
+  .sigfont[aria-checked="true"] small { color:#B3261E; }
   .install-btn { position:relative; color:var(--ink); }
   .install-btn[hidden] { display:none; }
   .install-btn:hover { border-color:var(--accent); color:var(--accent); }
@@ -157,6 +178,12 @@
   .lvcanvas { display:block; max-width:100%; max-height:64vh; width:auto; height:auto; margin:10px auto; border:1px solid var(--line); border-radius:6px; background:#fff; box-shadow:0 10px 30px rgba(12,15,22,.12); }
   @media (prefers-reduced-motion:reduce) { .rotgrid .pgcut img { transition:none; } }
   .edcanvas.cropcv { max-height:72vh; width:auto; margin-inline:auto; }
+  .edcanvas.cropcv.imgcv { max-height:min(56vh, 620px); }
+  .cropshapes { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 2px; }
+  .cropchip { padding:7px 13px; border-radius:999px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+  .cropchip:hover { border-color:var(--muted); }
+  .cropchip[aria-checked="true"] { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .cropchip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .croptools { flex-wrap:wrap; gap:6px; }
   .croptools [aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
   .cropscope { margin-top:8px; }
@@ -215,14 +242,47 @@
   a.dl:hover { filter:brightness(1.06); transform:translateY(-1px); } a.dl:active { transform:translateY(1px); }
   .done .acts { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 
-  .overlay { position:fixed; inset:0; z-index:50; background:rgba(6,8,16,.72); backdrop-filter:blur(4px); display:grid; place-items:center; padding:20px; }
-  .modal { width:100%; max-width:440px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px; text-align:center; box-shadow:var(--shadow); }
+  .overlay { position:fixed; inset:0; z-index:50; background:rgba(6,8,16,.72); backdrop-filter:blur(4px); display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding:20px; }
+  .modal { width:100%; min-width:0; max-width:440px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px; text-align:center; box-shadow:var(--shadow); }
   .modal h2 { font-size:1.5rem; margin-bottom:16px; }
   .meter { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-bottom:14px; position:relative; }
   .meter i { position:absolute; inset:0 auto 0 0; width:35%; background:var(--accent); border-radius:4px; animation:slide 1.2s ease-in-out infinite; }
   .meter.det i { animation:none; width:0; transition:width .25s; }
   @keyframes slide { 0% { left:-35%; } 100% { left:100%; } }
   .modal .cur { color:var(--muted); font-size:.92rem; margin-bottom:20px; overflow-wrap:anywhere; min-height:1.4em; }
+  /* progress: a real percentage, what is happening now, time left */
+  .modal.prog { max-width:460px; text-align:left; padding:28px 28px 24px; }
+  .prog h2 { font-size:1.3rem; margin:0 0 4px; }
+  .prog .pfile { color:var(--muted); font-size:.88rem; margin:0 0 18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:1.3em; }
+  .prog .pnum { font:800 2.75rem/1 var(--display); letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin-bottom:12px; }
+  .prog .pnum span { font-size:.5em; margin-left:2px; color:var(--muted); }
+  .prog .meter { height:10px; border-radius:6px; margin-bottom:12px; }
+  .prog .meter i { width:0; animation:none; transition:none; border-radius:6px; overflow:hidden; background:var(--accent);
+    background:linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #FF9A4A)); }
+  .prog .meter i::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    background-size:200% 100%; animation:pshine 1.6s linear infinite; }
+  @keyframes pshine { from { background-position:150% 0; } to { background-position:-50% 0; } }
+  .prog .prow { display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin-bottom:18px; }
+  .prog .prow .cur { margin:0; min-height:1.4em; }
+  .prog .peta { color:var(--muted); font-size:.85rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .psteps { list-style:none; display:flex; gap:6px; padding:0; margin:0 0 20px; }
+  .psteps[hidden] { display:none; }
+  .psteps li { flex:1; display:flex; align-items:center; gap:7px; font-size:.82rem; font-weight:600; color:var(--muted); padding:7px 9px; border-radius:10px; background:var(--field); transition:color .2s, background .2s; }
+  .psteps li b { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:.72rem; background:var(--line); color:var(--muted); flex:none; transition:background .2s, color .2s; }
+  .psteps li.now { color:var(--ink); background:var(--accent-soft); } .psteps li.now b { background:var(--accent); color:var(--accent-ink); }
+  .psteps li.done { color:var(--ink); } .psteps li.done b { background:var(--ok); color:#fff; font-size:0; }
+  .psteps li.done b::after { content:"✓"; font-size:.72rem; }
+  .prog #cancel { width:100%; }
+  .psteps li { min-width:0; }
+  @media (max-width:480px) {
+    .overlay { padding:12px; } .modal.prog { padding:22px 18px 18px; } .prog .pnum { font-size:2.3rem; }
+    .prog .prow { flex-wrap:wrap; row-gap:4px; } .prog .prow .cur { min-width:0; overflow-wrap:anywhere; }
+    .psteps li { flex-direction:column; justify-content:center; gap:4px; padding:7px 4px; font-size:.74rem; text-align:center; }
+    .sigfont { padding:10px 10px 8px; }
+    /* page picker (← Page 3 of 3 →) stays on one line */
+    .edrow:has(> .pg) { flex-wrap:nowrap; } .edrow > .pg { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  }
+  @media (prefers-reduced-motion:reduce) { .prog .meter i::after { animation:none; display:none; } }
 
   @media (max-width:860px) { nav.main { display:none; } .menu-btn { display:grid; } header.top .wrap { justify-content:space-between; } .row2 { grid-template-columns:1fr; } .fgrid { grid-template-columns:1fr 1fr; } }
   @media (max-width:480px) { .fgrid { grid-template-columns:1fr; } .row { grid-template-columns:auto 1fr; } .row .tools { grid-column:1 / -1; grid-row:auto; justify-content:flex-end; } .cmp div { grid-template-columns:1fr; } }
@@ -341,6 +401,19 @@
   .mega { font:800 clamp(4rem,17vw,15rem)/.8 var(--display); letter-spacing:-.05em; white-space:nowrap; overflow:hidden; padding:10px 0 30px; background:linear-gradient(var(--line),transparent 90%); -webkit-background-clip:text; background-clip:text; color:transparent; user-select:none; }
   @media (hover:none) { #cur { display:none; } }
   @media (prefers-reduced-motion:reduce) { #curtain { display:none; } .mi { transform:none; } }
+  /* App opening screen: carries on from Android's own splash (same navy, same logo size), then adds the name
+     at the bottom, the way native apps do, and fades into the site. */
+  #launch { display:none; }
+  html.launch #launch { position:fixed; inset:0; z-index:300; display:grid; place-items:center; background:#0C0F16; pointer-events:none;
+    animation:launch-out .4s cubic-bezier(.4,0,.2,1) 1.05s forwards; }
+  #launch svg { width:116px; height:116px; display:block; }
+  #launch .lname { position:absolute; left:0; right:0; bottom:calc(40px + env(safe-area-inset-bottom, 0px)); text-align:center;
+    font:800 1.2rem/1 var(--display); letter-spacing:-.02em; background:linear-gradient(100deg,#FFA24A,#FF5A54 55%,#E0453E);
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:launch-name .5s cubic-bezier(.2,.7,.2,1) .12s both; }
+  @keyframes launch-out { to { opacity:0; visibility:hidden; } }
+  @keyframes launch-name { from { opacity:0; transform:translateY(8px); } }
+  html.launch #curtain { display:none; }
+  @media (prefers-reduced-motion:reduce) { html.launch #launch { animation-delay:.6s; animation-duration:.01s; } #launch .lname { animation:none; } }
 
   /* ===== pinned scene + page wipe ===== */
   .scene { height:140vh; position:relative; --ink:#EAF0FA; --muted:#A9B6CC; --line:rgba(255,255,255,.14); background:#0C0F16; color:var(--ink); }
@@ -390,7 +463,7 @@
   .rmeta { color:var(--muted); font-size:.88rem; }
   .racts { display:flex; gap:8px; align-items:center; flex:none; }
   .rname { font:inherit; font-weight:600; width:100%; min-height:40px; padding:6px 10px; border:1px solid var(--accent); border-radius:8px; background:var(--field); color:var(--ink); }
-  @media (max-width:640px) { .rfile { flex-wrap:wrap; } .racts { width:100%; } .racts > * { flex:1; justify-content:center; } }
+  @media (max-width:640px) { .rfile { flex-wrap:wrap; } .racts { width:100%; min-width:0; } .racts > * { flex:1; min-width:0; justify-content:center; padding-left:8px; padding-right:8px; } }
   .shrink { max-width:420px; margin:0 auto 22px; }
   .shrink .sz { display:flex; justify-content:center; align-items:baseline; gap:12px; font-family:var(--display); font-size:1.6rem; font-weight:800; }
   .shrink .sz span { color:var(--muted); font-weight:400; } .shrink .sz b:last-child { color:var(--ok); }
@@ -472,9 +545,10 @@
   .proof span { color:var(--muted); font-size:1rem; }
   .problem, .faq, .cta { padding:72px 0; }
   .problem { border-bottom:1px solid var(--line); }
-  .faq details, .tfaq details { border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:16px 20px; margin-bottom:12px; max-width:760px; }
-  .faq summary, .tfaq summary { font-weight:700; cursor:pointer; }
-  .faq details p, .tfaq details p { color:var(--muted); margin-top:10px; max-width:62ch; }
+  .faq details, .tfaq details { border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:12px; max-width:760px; }
+  .faq summary, .tfaq summary { font-weight:700; cursor:pointer; padding:16px 20px; }
+  .faq details p, .tfaq details p { color:var(--muted); margin:-6px 20px 16px; max-width:62ch; }
+  @media (max-width:640px) { .legal a { display:inline-flex; align-items:center; min-height:44px; } .cropmm summary { padding:10px 0; } }
   .cta { text-align:center; background:var(--bg2); border-top:1px solid var(--line); }
   .cta h2 { font-size:clamp(1.8rem,3.6vw,2.5rem); margin-bottom:8px; }
   .cta p { color:var(--muted); }
@@ -535,6 +609,7 @@
   .main .dd-panel a:hover { background:var(--accent-soft); color:var(--ink); }
   .dd-i { width:22px; height:22px; flex:none; color:var(--accent); display:grid; place-items:center; font-size:18px; }
   .dd-srv { margin-left:auto; font-size:.68rem; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 7px; white-space:nowrap; }
+  @media (max-width:1199px) { .dd-col { min-width:0; } .main .dd-panel a:has(.dd-srv) { display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:10px; row-gap:3px; } .main .dd-panel a .dd-srv { grid-column:2; justify-self:start; margin:0; } }
   .dd-foot { grid-column:1 / -1; border-top:1px solid var(--line); margin-top:10px; padding-top:12px; }
   .main .dd-panel a.dd-all { display:inline-flex; width:auto; color:var(--accent); font-weight:700; }
   @media (pointer:coarse) { .main .dd-panel a { min-height:44px; } }
@@ -570,15 +645,17 @@
   @media (max-width:860px) { .row .meta { grid-column:1 / -1; } }
   @media (max-width:360px) { header.top .wrap { gap:10px; } }
 
-  /* phones: the tool list as compact rows (icon, name, one line of description) instead of tall cards */
+  /* phones: the tool list as a 2-column grid of icon tiles (name only; the full description is on each tool's page) */
   @media (max-width:640px) {
-    #grid { grid-template-columns:1fr; gap:8px; }
-    #grid .card { display:grid; grid-template-columns:42px 1fr; column-gap:14px; align-items:center; padding:12px 14px; }
-    #grid .card .ico { grid-row:1 / 4; width:42px; height:42px; margin:0; border-radius:11px; font-size:20px; }
-    #grid .card h3 { font-size:1rem; margin:0; }
-    #grid .card p { font-size:.84rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #grid .gcat { grid-column:1 / -1; }
+    #grid .card { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:11px 10px; min-width:0; min-height:60px; }
+    #grid .card .ico { width:34px; height:34px; margin:0; border-radius:9px; font-size:17px; flex:none; }
+    #grid .card h3 { flex:1 1 0; min-width:0; }
+    #grid .card h3 { font-size:.95rem; line-height:1.2; margin:0; overflow-wrap:anywhere; }
+    #grid .card p { display:none; }
     #grid .card:hover { transform:none; }
-    #grid .card .badge { position:static; grid-column:2; justify-self:start; margin-top:6px; padding:1px 8px; font-size:.7rem; }
+    #grid .card .badge { position:static; flex-basis:100%; padding:0 0 0 44px; background:none; border:0; color:var(--muted); font-size:.72rem; }
   }
   /* popular tools in the hero and the recently used row */
   .chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-weight:600; font-size:.92rem; text-decoration:none; transition:border-color .15s, transform .15s; }
@@ -745,6 +822,12 @@
 </style>
 </head>
 <body>
+<div id="launch" aria-hidden="true">
+  <svg viewBox="0 0 256 256"><defs><linearGradient id="launch-g" x1="0.9" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#FFA24A"/><stop offset=".5" stop-color="#FF5A54"/><stop offset="1" stop-color="#B8261F"/></linearGradient></defs>
+    <path fill="url(#launch-g)" d="M60 16H196A24 24 0 0 1 220 40V178A14 14 0 0 1 192 178V170Q192 156 178 156H174Q160 156 160 170V196A18 18 0 0 1 124 196V170Q124 156 110 156H96Q84 156 84 170V218A24 24 0 0 1 36 218V40A24 24 0 0 1 60 16Z"/>
+    <circle cx="142" cy="236" r="14" fill="url(#launch-g)"/></svg>
+  <div class="lname">PDF Montage</div>
+</div>
 <div id="curtain" aria-hidden="true">PDF Montage</div>
 <script>
 // The intro curtain plays once per visit, and never when a tool is opened directly.
@@ -752,6 +835,9 @@
   var path = location.protocol === "file:" ? "" : location.pathname.replace(/\/(index\.html)?$/, "");
   var skip = location.hash.length > 1 || path.length > 0; // a tool's own address, like /merge-pdf
   try { if (sessionStorage.getItem("pm-intro")) skip = true; else sessionStorage.setItem("pm-intro", "1"); } catch (e) {}
+  var launch = document.getElementById("launch");
+  if (document.documentElement.classList.contains("launch")) { skip = true; launch.addEventListener("animationend", function (e) { if (e.animationName === "launch-out") launch.remove(); }); }
+  else launch.remove();
   if (skip) { document.getElementById("curtain").remove(); document.documentElement.classList.add("nointro"); return; }
   // Any click, key, scroll or touch skips the intro.
   var ev = ["pointerdown", "keydown", "wheel", "touchstart"];
@@ -1015,10 +1101,15 @@
   <div class="modal keysmodal"><h2 id="keyst">Keyboard shortcuts</h2><dl class="keys" id="keyslist"></dl><button class="btn ghost" id="keysx" type="button">Close</button></div>
 </div>
 <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ot">
-  <div class="modal">
+  <div class="modal prog">
     <h2 id="ot">Working…</h2>
-    <div class="meter" id="meter"><i></i></div>
-    <p class="cur" id="progress-text" aria-live="polite"></p>
+    <p class="pfile" id="pfile"></p>
+    <div class="pnum" aria-hidden="true"><b id="ppct">0</b><span>%</span></div>
+    <div class="meter det" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="ot"><i></i></div>
+    <div class="prow"><p class="cur" id="progress-text" aria-live="polite"></p><span class="peta" id="peta"></span></div>
+    <ol class="psteps" id="psteps" hidden>
+      <li data-s="up"><b>1</b>Upload</li><li data-s="work"><b>2</b>Convert</li><li data-s="down"><b>3</b>Download</li>
+    </ol>
     <button class="btn ghost" id="cancel" type="button">Cancel</button>
   </div>
 </div>
@@ -1026,12 +1117,100 @@
 <script src="lib/pdf-lib.min.js?v=f363639985"></script>
 <script>
 // pdf.js and JSZip load on first use, not with the page.
-const loadScript = (() => { const p = {}; return (src) => p[src] || (p[src] = new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = () => { delete p[src]; el.remove(); rej(new Error("network: couldn't load " + src)); }; document.head.append(el); })); })();
+// Libraries loaded from jsDelivr must match these hashes exactly, or the browser refuses to run them.
+const SRI = {
+  "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js": "sha256-xKEzxloRJ5njWxQ8Vy3/+ekjo785tf07B6BqoPj1MMI=",
+  "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js": "sha256-6H5VB5QyLldKH9oMFUmjxw2uWpPZETQXpCkBaDjquMs=",
+  "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js": "sha256-CWPPpQ6eHn5q+SmkCoHj6Jimc/EnDq+mkX3RN+SWgWQ=",
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha256-qOKZGNCYsrBuEBK9rv+0rsBEXF1WVHCQI+C9H0QqgOg=",
+};
+const pinScript = (el, src) => { if (SRI[src]) { el.integrity = SRI[src]; el.crossOrigin = "anonymous"; } };
+const loadScript = (() => { const p = {}; return (src) => p[src] || (p[src] = new Promise((res, rej) => { const el = document.createElement("script"); pinScript(el, src); el.src = src; el.onload = res; el.onerror = () => { delete p[src]; el.remove(); rej(new Error("network: couldn't load " + src)); }; document.head.append(el); })); })();
 const needZip = () => window.JSZip ? Promise.resolve() : loadScript("lib/jszip.min.js?v=a67fe933b7");
 const needPdfJs = () => window.pdfjsLib ? Promise.resolve() : loadScript("lib/pdf.min.js?v=2d09621416").then(() => {
   // Over http(s) pdf.js gets a real worker; from file:// the worker code is already on the page.
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.js?v=feabdf3097", document.baseURI).href;
 });
+// Word (.docx) to PDF in the browser: docx-preview lays the document out in a hidden frame,
+// we cut it into pages, and html2canvas photographs each page.
+async function docxToPdf(blob, onProgress) {
+  await needZip();
+  await loadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js");
+  await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+  const fr = document.createElement("iframe");
+  fr.setAttribute("aria-hidden", "true");
+  fr.style.cssText = "position:fixed;left:-30000px;top:0;width:1600px;height:1200px;border:0";
+  document.body.append(fr);
+  try {
+    const d = fr.contentDocument, w = fr.contentWindow;
+    d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#000}section.docx{box-sizing:border-box}</style></head><body><div id="st"></div><div id="bd"></div></body></html>'); d.close();
+    await docx.renderAsync(blob, d.getElementById("bd"), d.getElementById("st"), { inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: false, useBase64URL: true, experimental: true, renderHeaders: true, renderFooters: true });
+    await Promise.all([...d.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+    await d.fonts.ready;
+    // Word's single spacing is the font's natural line height; docx-preview can set it tighter, which pushes text onto borders in the capture
+    for (const el of d.querySelectorAll("#bd p, #bd p span")) { const c = w.getComputedStyle(el), lh = parseFloat(c.lineHeight), fs = parseFloat(c.fontSize); if (lh && fs && lh < fs * 1.15) el.style.lineHeight = "normal"; }
+    // paginate: move article children into page-sized copies of each section
+    const pages = [];
+    for (const sec of [...d.querySelectorAll("section.docx")]) {
+      const cs = w.getComputedStyle(sec), pageH = parseFloat(cs.minHeight) || 1056;
+      const padT = parseFloat(cs.paddingTop), padB = parseFloat(cs.paddingBottom);
+      const avail = pageH - padT - padB;
+      const head = sec.querySelector(":scope > header"), foot = sec.querySelector(":scope > footer"), art = sec.querySelector(":scope > article");
+      if (!art) { pages.push(sec); continue; }
+      const sr = sec.getBoundingClientRect();
+      const footGap = foot ? sr.bottom - foot.getBoundingClientRect().bottom : 0;
+      const blocks = [...art.childNodes];
+      const newPage = () => {
+        const pg = sec.cloneNode(false);
+        pg.style.height = pageH + "px"; pg.style.overflow = "hidden"; pg.style.position = "relative";
+        if (head) pg.append(head.cloneNode(true));
+        const a = art.cloneNode(false); pg.append(a);
+        if (foot) { const f = foot.cloneNode(true); f.style.cssText += ";position:absolute;left:" + cs.paddingLeft + ";right:" + cs.paddingRight + ";bottom:" + footGap + "px;margin:0"; pg.append(f); }
+        sec.before(pg); pages.push(pg); return a;
+      };
+      let a = newPage();
+      const fits = () => a.scrollHeight <= avail + 1;
+      const isHead = (n) => n && n.nodeType === 1 && (/^H[1-6]$/.test(n.tagName) || /heading|title/i.test(n.className));
+      for (const b of blocks) {
+        a.append(b);
+        if (fits()) continue;
+        const isTable = b.nodeType === 1 && b.tagName === "TABLE" && b.rows.length > 1;
+        const tooTall = isTable && b.getBoundingClientRect().height > avail;
+        if (!tooTall && a.childNodes.length > 1) {
+          // move to a fresh page, taking any heading that would be left stranded at the bottom
+          const carry = [b]; b.remove();
+          while (a.childNodes.length > 1 && isHead(a.lastChild)) { const h = a.lastChild; h.remove(); carry.unshift(h); }
+          a = newPage(); a.append(...carry); if (fits()) continue;
+        }
+        if (isTable) {
+          // split a table taller than a page row by row, starting where it is
+          b.remove();
+          const shell = () => { const t = b.cloneNode(false); for (const c of b.children) if (c.tagName === "COLGROUP") t.append(c.cloneNode(true)); const tb = d.createElement("tbody"); t.append(tb); return [t, tb]; };
+          let [t, tb] = shell(); a.append(t);
+          for (const row of [...b.rows]) {
+            tb.append(row);
+            if (fits()) continue;
+            if (tb.rows.length > 1 || a.childNodes.length > 1) { row.remove(); if (!tb.rows.length) t.remove(); a = newPage(); [t, tb] = shell(); a.append(t); tb.append(row); }
+          }
+          continue;
+        }
+        // a single block taller than a page is clipped at the page edge (rare: one huge paragraph or image)
+      }
+      sec.remove();
+    }
+    const pdf = await PDFLib.PDFDocument.create();
+    for (const [i, pg] of pages.entries()) {
+      onProgress && onProgress(i, pages.length);
+      const r = pg.getBoundingClientRect();
+      const c = await html2canvas(pg, { scale: 2, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: d.documentElement.scrollWidth, windowHeight: d.documentElement.scrollHeight });
+      const jpg = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
+      const img = await pdf.embedJpg(await jpg.arrayBuffer());
+      const p = pdf.addPage([r.width * 0.75, r.height * 0.75]);
+      p.drawImage(img, { x: 0, y: 0, width: r.width * 0.75, height: r.height * 0.75 });
+    }
+    return { bytes: await pdf.save(), pages: pages.length };
+  } finally { fr.remove(); }
+}
 </script>
 <script>
 // Core PDF operations. Runs in the browser (needs pdf-lib loaded first) and in Node (for tests).
@@ -1453,8 +1632,14 @@ const Render = (() => {
   }
 
   // Returns {canvas, w, h} where w/h are the page size in PDF points.
+  // Browsers refuse canvases past ~16k px a side or a total area (16.7 MP on iPhone and iPad, more elsewhere), so
+  // a poster-size page is drawn at whatever scale still fits. Normal pages never reach these limits.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const MAX_SIDE = 16384, MAX_AREA = IOS ? 16.7e6 : 64e6;
   async function renderPage(pdf, n, scale) {
     const page = await pdf.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    scale = Math.min(scale, MAX_SIDE / Math.max(base.width, base.height), Math.sqrt(MAX_AREA / (base.width * base.height)));
     const vp = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(vp.width);
@@ -1467,7 +1652,7 @@ const Render = (() => {
   }
 
   const toBlob = (canvas, type, q) =>
-    new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new T.UserError("Couldn't create the image."))), type, q));
+    new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new T.UserError("Couldn't create the image. The page may be too large for this browser: try a lower resolution, or use a computer instead of a phone."))), type, q));
   const blobBytes = async (b) => new Uint8Array(await b.arrayBuffer());
 
   // iPhone HEIC photos: Safari opens them natively; other browsers get a decoder downloaded on first use.
@@ -1476,7 +1661,7 @@ const Render = (() => {
   async function heicToBlob(file) {
     if (!window.heic2any) {
       await new Promise((res, rej) => {
-        const s = document.createElement("script"); s.src = HEIC_URL; s.onload = res;
+        const s = document.createElement("script"); pinScript(s, HEIC_URL); s.src = HEIC_URL; s.onload = res;
         s.onerror = () => rej(new T.UserError("Couldn't download the HEIC decoder. Check your internet connection."));
         document.head.appendChild(s);
       });
@@ -1586,15 +1771,31 @@ const Tools = (() => {
     const fd = new FormData();
     if (file) fd.append("file", file);
     for (const [k, v] of Object.entries(fields)) fd.append(k, v);
-    let res;
-    try { res = await fetch("/api/" + op, { method: "POST", body: fd }); }
-    catch { throw new T.UserError("Can't reach the server. Is the run.bat window still open?"); }
-    if (!res.ok) {
+    const track = Prog.on && op !== "ai-chat";
+    const x = await new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", "/api/" + op); x.responseType = "arraybuffer";
+      if (track) {
+        const total = file ? file.size : 0;
+        Prog.upload(0, total);
+        x.upload.onprogress = (e) => Prog.upload(e.loaded, e.lengthComputable ? e.total : total);
+        x.upload.onload = () => Prog.working(op.startsWith("ai-") ? "The AI is reading your document…" : null);
+        x.onprogress = (e) => Prog.download(e.loaded, e.lengthComputable ? e.total : 0);
+        if (!file) Prog.working();
+        Prog.xhr = x;
+      }
+      x.onload = () => res(x);
+      x.onerror = () => rej(new T.UserError("Can't reach the server. Is the run.bat window still open?"));
+      x.onabort = () => rej(new T.UserError("Cancelled."));
+      x.send(fd);
+    });
+    if (track) { Prog.xhr = null; Prog.serverDone(); }
+    if (x.status < 200 || x.status >= 300) {
       let msg = "Something went wrong on the server.";
-      try { msg = (await res.json()).detail || msg; } catch {}
+      try { msg = JSON.parse(new TextDecoder().decode(x.response)).detail || msg; } catch {}
       throw new T.UserError(msg);
     }
-    return new Uint8Array(await res.arrayBuffer());
+    return new Uint8Array(x.response);
   }
 
   async function pdfToImages(bytes, name, fmt, dpi, ctx) {
@@ -1989,12 +2190,27 @@ const Tools = (() => {
     draw();
   }
 
+  // Signature inks and typed styles. The handwriting fonts load from Google Fonts the first time Type is opened.
+  const SIG_COLORS = [["#111111", "Black"], ["#d32f2f", "Red"], ["#1e8e3e", "Green"], ["#1a49c4", "Blue"]];
+  const SIG_FONTS = [["Dancing Script", 700, "Dancing"], ["Great Vibes", 400, "Elegant"], ["Caveat", 700, "Marker"], ["Sacramento", 400, "Thin script"],
+    ["Satisfy", 400, "Brush"], ["Homemade Apple", 400, "Handwritten", 0.72]];
+  let sigFontsLoading = null;
+  function loadSigFonts() {
+    if (sigFontsLoading) return sigFontsLoading;
+    const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + SIG_FONTS.map(([f, w]) => "family=" + f.replace(/ /g, "+") + ":wght@" + w).join("&") + "&display=swap";
+    document.head.appendChild(l);
+    sigFontsLoading = new Promise((res) => { l.onload = res; l.onerror = res; setTimeout(res, 6000); })
+      .then(() => Promise.all(SIG_FONTS.map(([f, w]) => document.fonts.load(`${w} 40px "${f}"`, "Abc").catch(() => {}))));
+    return sigFontsLoading;
+  }
   function signWidget(box, ctx) {
     const v = ctx.values;
+    v._sigColor = v._sigColor || SIG_COLORS[0][0];
     if (!v._sig) {
       const c = document.createElement("canvas"); c.width = 560; c.height = 180; c.className = "sigpad";
       const g = c.getContext("2d", { willReadFrequently: true });
-      g.lineWidth = 3.2; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#0b1a8c";
+      g.lineWidth = 3.2; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = v._sigColor;
       let drawing = false;
       const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * (c.width / r.width), (e.clientY - r.top) * (c.height / r.height)]; };
       c.addEventListener("pointerdown", (e) => { if (v._sigMode === "type") return; drawing = true; v._sigInk = true; c.setPointerCapture(e.pointerId); const [x, y] = pt(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y + 0.1); g.stroke(); });
@@ -2010,32 +2226,70 @@ const Tools = (() => {
       b.onclick = () => { v._sigMode = id; v._sigInk = false; g.clearRect(0, 0, c.width, c.height); ctx.rerender(); ctx.refresh(); }; return b; };
     tabs.append(mk("draw", "Draw"), mk("type", "Type"));
     box.append(lab, tabs);
+
+    // Ink colour: swatches, used for drawing and typing, and recolours what's already there
+    const colWrap = document.createElement("div"); colWrap.className = "sigcolors"; colWrap.setAttribute("role", "radiogroup"); colWrap.setAttribute("aria-label", "Ink colour");
+    const colLab = document.createElement("span"); colLab.className = "sigcol-l"; colLab.textContent = "Colour";
+    colWrap.appendChild(colLab);
+    let paint = null;
+    for (const [hex, name] of SIG_COLORS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "sigswatch"; b.style.setProperty("--sw", hex);
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v._sigColor === hex); b.setAttribute("aria-label", name); b.title = name;
+      b.onclick = () => {
+        v._sigColor = hex; g.strokeStyle = hex;
+        colWrap.querySelectorAll(".sigswatch").forEach((x) => x.setAttribute("aria-checked", x === b));
+        if (paint) paint();
+        else if (v._sigInk) { g.save(); g.globalCompositeOperation = "source-in"; g.fillStyle = hex; g.fillRect(0, 0, c.width, c.height); g.restore(); ctx.refresh(); if (v._onSig) v._onSig(); }
+        box.querySelectorAll(".sigfont b").forEach((x) => (x.style.color = hex));
+      };
+      colWrap.appendChild(b);
+    }
+    box.appendChild(colWrap);
+
     if (v._sigMode === "type") {
-      const row = document.createElement("div"); row.className = "choices"; row.style.margin = "10px 0";
-      const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Type your name"; inp.setAttribute("aria-label", "Signature text");
-      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Signature style");
-      [["script", "Handwriting"], ["serif", "Italic serif"], ["plain", "Plain"]].forEach(([k, t]) => sel.add(new Option(t, k)));
-      sel.value = v._sigFont || "script"; inp.value = v._sigText || "";
-      const paint = () => {
-        v._sigText = inp.value; v._sigFont = sel.value;
+      const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Type your name"; inp.className = "signame";
+      inp.setAttribute("aria-label", "Your name"); inp.maxLength = 60; inp.autocomplete = "name";
+      if (!SIG_FONTS.some(([f]) => f === v._sigFont)) v._sigFont = SIG_FONTS[0][0];
+      inp.value = v._sigText || "";
+      // a gallery of the name in each style, like a font picker
+      const list = document.createElement("div"); list.className = "sigfonts"; list.setAttribute("role", "radiogroup"); list.setAttribute("aria-label", "Signature style");
+      const tiles = SIG_FONTS.map(([fam, w, label, scale]) => {
+        const t = document.createElement("button"); t.type = "button"; t.className = "sigfont"; t.setAttribute("role", "radio");
+        t.setAttribute("aria-checked", v._sigFont === fam); t.setAttribute("aria-label", label + " style");
+        const s = document.createElement("b"); s.style.fontFamily = `"${fam}", cursive`; s.style.fontWeight = w; if (scale) s.style.fontSize = (1.9 * scale) + "rem"; s.style.color = v._sigColor;
+        const small = document.createElement("small"); small.textContent = label;
+        t.append(s, small);
+        t.onclick = () => { v._sigFont = fam; tiles.forEach((x) => x.setAttribute("aria-checked", x === t)); paint(); };
+        return t;
+      });
+      list.append(...tiles);
+      paint = () => {
+        v._sigText = inp.value;
+        const name = inp.value.trim();
+        tiles.forEach((t) => (t.firstChild.textContent = name || "Your name"));
         g.clearRect(0, 0, c.width, c.height);
-        v._sigInk = !!inp.value.trim();
-        if (v._sigInk) {
-          const fam = { script: `"Segoe Script","Brush Script MT","Snell Roundhand","Lucida Handwriting",cursive`, serif: `italic Georgia,"Times New Roman",serif`, plain: `"Segoe UI",system-ui,sans-serif` }[sel.value];
-          let size = 84; g.font = `${size}px ${fam}`;
-          while (g.measureText(inp.value).width > c.width - 40 && size > 20) { size -= 4; g.font = `${size}px ${fam}`; }
-          g.fillStyle = "#0b1a8c"; g.textBaseline = "middle"; g.fillText(inp.value, 20, c.height / 2);
+        v._sigInk = !!name;
+        if (name) {
+          const [fam, w] = SIG_FONTS.find(([f]) => f === v._sigFont);
+          let size = 96; const set = () => (g.font = `${w} ${size}px "${fam}", cursive`); set();
+          while (g.measureText(name).width > c.width - 40 && size > 20) { size -= 4; set(); }
+          g.fillStyle = v._sigColor; g.textBaseline = "middle"; g.fillText(name, 20, c.height / 2);
         }
         ctx.refresh(); if (v._onSig) v._onSig();
       };
-      inp.oninput = paint; sel.onchange = paint; row.append(inp, sel); box.appendChild(row);
-      if (inp.value.trim()) paint(); // coming back to Type: show the name typed before
+      inp.oninput = paint;
+      box.append(inp, list);
+      paint();
+      loadSigFonts().then(() => { if (box.isConnected) paint(); }); // repaint once the real fonts arrive
+      c.hidden = true; // the gallery is the preview; the canvas stays as the source for the PDF
+      box.appendChild(c);
     } else {
-      const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Draw with your mouse, finger or pen."; box.appendChild(hint);
+      const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Draw with your mouse, finger or pen.";
+      c.hidden = false;
+      const clear = document.createElement("button"); clear.className = "small"; clear.textContent = "Clear";
+      clear.onclick = () => { g.clearRect(0, 0, c.width, c.height); v._sigInk = false; ctx.refresh(); if (v._onSig) v._onSig(); };
+      box.append(hint, c, document.createElement("br"), clear);
     }
-    const clear = document.createElement("button"); clear.className = "small"; clear.textContent = "Clear";
-    clear.onclick = () => { g.clearRect(0, 0, c.width, c.height); v._sigText = ""; v._sigInk = false; ctx.rerender(); ctx.refresh(); };
-    box.append(c, document.createElement("br"), clear);
   }
 
   // Sign PDF: the real page with the signature on it. Drag it into place, drag its corner to resize,
@@ -2360,39 +2614,177 @@ const Tools = (() => {
     return doc.save();
   }
 
+  // Crop image: the picture with a box on it, the same feel as Crop PDF. Drag the box, its corners or sides,
+  // or draw a new one; pick a shape to lock the proportions. Kept in image pixels {x,y,w,h}.
+  const CROP_SHAPES = [["free", "Free"], ["orig", "Original"], ["1", "Square"], ["1.3333", "4:3"], ["0.75", "3:4"], ["1.7778", "16:9"], ["0.5625", "9:16"]];
   async function cropImgWidget(box, ctx) {
     const f = ctx.files[0], v = ctx.values;
     box.innerHTML = "";
     if (!f || f.problem) return;
     f._bmp = f._bmp || (await R.loadBitmap(f.file));
-    const bmp = f._bmp;
-    const ratios = [["orig", "Keep original shape"], ["1", "Square 1:1"], ["1.3333", "4:3"], ["0.75", "3:4"], ["1.7778", "16:9"], ["0.5625", "9:16"]];
-    const prev = document.createElement("canvas"); prev.className = "croppreview";
-    const scale = Math.min(1, 520 / bmp.width);
-    prev.width = Math.round(bmp.width * scale); prev.height = Math.round(bmp.height * scale);
-    const redraw = () => {
-      const g = prev.getContext("2d");
-      g.clearRect(0, 0, prev.width, prev.height);
-      g.drawImage(bmp, 0, 0, prev.width, prev.height);
-      const r = R.cropRect(bmp.width, bmp.height, v.cratio === "orig" ? 0 : +v.cratio, +v.czoom / 100, +v.cx, +v.cy);
-      g.fillStyle = "rgba(0,0,0,.55)";
-      const [x, y, w, h] = [r.x * scale, r.y * scale, r.w * scale, r.h * scale];
-      g.fillRect(0, 0, prev.width, y); g.fillRect(0, y + h, prev.width, prev.height - y - h);
-      g.fillRect(0, y, x, h); g.fillRect(x + w, y, prev.width - x - w, h);
-      g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(x, y, w, h);
-    };
-    const sl = (label, key, min, max) => {
-      const w = document.createElement("div"); const l = document.createElement("label"); l.className = "lbl"; l.textContent = label;
-      const i = document.createElement("input"); i.type = "range"; i.min = min; i.max = max; i.value = v[key];
-      i.oninput = () => { v[key] = i.value; redraw(); }; l.appendChild(i); w.appendChild(l); return w;
-    };
-    const selWrap = document.createElement("div"); const sl0 = document.createElement("label"); sl0.className = "lbl"; sl0.textContent = "Shape";
-    const sel = document.createElement("select");
-    ratios.forEach(([k, t]) => sel.add(new Option(t, k))); sel.value = v.cratio;
-    sel.onchange = () => { v.cratio = sel.value; redraw(); };
-    sl0.appendChild(sel); selWrap.appendChild(sl0);
-    box.append(selWrap, sl("Zoom in", "czoom", 100, 400), sl("Move left / right", "cx", 0, 100), sl("Move up / down", "cy", 0, 100), prev);
-    redraw();
+    const bmp = f._bmp, IW = bmp.width, IH = bmp.height, MIN = Math.max(8, Math.round(Math.min(IW, IH) * 0.03));
+    const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+    if (v._ibFor !== f.id) { v._ibFor = f.id; v._ib = { x: 0, y: 0, w: IW, h: IH }; v.cratio = v.cratio || "free"; }
+    v._iw = IW; v._ih = IH;
+    const ratio = () => v.cratio === "free" ? 0 : v.cratio === "orig" ? IW / IH : +v.cratio;
+    let drag = null, onlyKept = false;
+
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const mkBtn = (text, label, fn) => { const b = mk("button", "small", text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+    const lab = mk("span", "lbl", "Drag the box over the part you want to keep");
+
+    // shape chips
+    const shapes = mk("div", "cropshapes"); shapes.setAttribute("role", "radiogroup"); shapes.setAttribute("aria-label", "Shape");
+    const chips = CROP_SHAPES.map(([k, t]) => {
+      const b = mk("button", "cropchip", t); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v.cratio === k);
+      b.onclick = () => { v.cratio = k; chips.forEach((x) => x.setAttribute("aria-checked", x === b)); fitRatio(); changed(); };
+      return b;
+    });
+    shapes.append(...chips);
+
+    const tools = mk("div", "edrow croptools");
+    const allB = mkBtn("Whole image", "Reset the box to the whole image", () => { v._ib = { x: 0, y: 0, w: IW, h: IH }; fitRatio(); changed(); });
+    const keptB = mkBtn("Preview result", "", () => { onlyKept = !onlyKept; keptB.setAttribute("aria-pressed", onlyKept); keptB.textContent = onlyKept ? "Back to editing" : "Preview result"; draw(); });
+    keptB.setAttribute("aria-pressed", "false");
+    tools.append(allB, keptB);
+
+    const cv = mk("canvas", "edcanvas cropcv imgcv"); cv.tabIndex = 0;
+    const k = Math.min(1, 1100 / Math.max(IW, IH)); cv.width = Math.max(1, Math.round(IW * k)); cv.height = Math.max(1, Math.round(IH * k));
+    const g = cv.getContext("2d");
+    const info = mk("p", "hint"); info.id = "cropimg-hint"; info.setAttribute("aria-live", "polite");
+    cv.setAttribute("aria-describedby", info.id);
+    cv.setAttribute("aria-label", "Crop box. Arrow keys move it; Shift moves it further. Exact sizes are below.");
+
+    // exact sizes in pixels
+    const det = mk("details", "cropmm"); det.append(mk("summary", "", "Type exact sizes (pixels)"));
+    const grid = mk("div", "cropmmgrid"), ins = {};
+    for (const [key, text] of [["w", "Width"], ["h", "Height"], ["x", "From left"], ["y", "From top"]]) {
+      const w = mk("div"), l = mk("label", "lbl", text), i = mk("input");
+      i.type = "number"; i.min = 0; i.step = 1; i.id = "cropimg-" + key; l.htmlFor = i.id;
+      i.onchange = i.oninput = () => {
+        const b = v._ib, n = Math.round(+i.value || 0), r = ratio();
+        if (key === "w") { b.w = clamp(n, MIN, IW - b.x); if (r) { b.h = b.w / r; if (b.y + b.h > IH) { b.h = IH - b.y; b.w = b.h * r; } } }
+        if (key === "h") { b.h = clamp(n, MIN, IH - b.y); if (r) { b.w = b.h * r; if (b.x + b.w > IW) { b.w = IW - b.x; b.h = b.w / r; } } }
+        if (key === "x") b.x = clamp(n, 0, IW - b.w);
+        if (key === "y") b.y = clamp(n, 0, IH - b.h);
+        draw(); ctx.refresh();
+      };
+      ins[key] = i; w.append(l, i); grid.append(w);
+    }
+    det.append(grid);
+
+    // the biggest box of the chosen shape around the current centre
+    function fitRatio() {
+      const r = ratio(), b = v._ib; if (!r) return;
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      let w = Math.min(IW, IH * r), h = w / r;
+      if (b.w * b.h < IW * IH * 0.98) { const s = Math.sqrt((b.w * b.h) / (w * h)); w *= Math.max(s, 0.3); h = w / r; } // keep roughly the area already chosen
+      v._ib = { x: clamp(cx - w / 2, 0, IW - w), y: clamp(cy - h / 2, 0, IH - h), w, h };
+    }
+    const px = () => { const r = cv.getBoundingClientRect(); return r.width ? cv.width / r.width : 1; };
+    const rect = () => { const b = v._ib; return { x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k }; };
+    const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+    const hpos = (h, b) => [h.includes("w") ? b.x : h.includes("e") ? b.x + b.w : b.x + b.w / 2, h.includes("n") ? b.y : h.includes("s") ? b.y + b.h : b.y + b.h / 2];
+    const CURSOR = { nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize", n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize" };
+
+    function say() {
+      const b = v._ib, W = Math.round(b.w), H = Math.round(b.h);
+      info.textContent = W >= IW && H >= IH ? `The whole image is selected (${IW} × ${IH} px). Drag a corner or side inward, or pick a shape.`
+        : `Keeping ${W} × ${H} px of ${IW} × ${IH} px.`;
+      for (const key of ["w", "h", "x", "y"]) if (document.activeElement !== ins[key]) ins[key].value = Math.round(b[key]);
+    }
+    function draw() {
+      const W = cv.width, H = cv.height, s = px(), b = rect();
+      g.clearRect(0, 0, W, H);
+      if (onlyKept) {
+        g.fillStyle = "#E4E7EE"; g.fillRect(0, 0, W, H);
+        const z = Math.min(W / b.w, H / b.h), dw = b.w * z, dh = b.h * z;
+        g.drawImage(bmp, v._ib.x, v._ib.y, v._ib.w, v._ib.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } else {
+        g.drawImage(bmp, 0, 0, W, H);
+        g.fillStyle = "rgba(12,15,22,.58)";
+        g.fillRect(0, 0, W, b.y); g.fillRect(0, b.y + b.h, W, H - b.y - b.h); g.fillRect(0, b.y, b.x, b.h); g.fillRect(b.x + b.w, b.y, W - b.x - b.w, b.h);
+        g.save(); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = s;
+        for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(b.x + b.w * i / 3, b.y); g.lineTo(b.x + b.w * i / 3, b.y + b.h); g.moveTo(b.x, b.y + b.h * i / 3); g.lineTo(b.x + b.w, b.y + b.h * i / 3); g.stroke(); }
+        g.restore();
+        g.strokeStyle = "#fff"; g.lineWidth = 2 * s; g.strokeRect(b.x, b.y, b.w, b.h);
+        g.strokeStyle = "#FF5A54"; g.lineWidth = s; g.strokeRect(b.x - s, b.y - s, b.w + 2 * s, b.h + 2 * s);
+        const hs = 12 * s;
+        for (const h of HANDLES) { let [hx, hy] = hpos(h, b); const m = hs / 2 + s; hx = clamp(hx, m, W - m); hy = clamp(hy, m, H - m); g.fillStyle = "#fff"; g.fillRect(hx - hs / 2 - s, hy - hs / 2 - s, hs + 2 * s, hs + 2 * s); g.fillStyle = "#FF5A54"; g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); }
+      }
+      say();
+    }
+    function changed() { draw(); ctx.refresh(); }
+
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * IW, (e.clientY - r.top) / r.height * IH]; };
+    function hit(x, y) {
+      const b = v._ib, t = 20 * px() / k;
+      let best = null, bd = t;
+      for (const h of HANDLES) { const [hx, hy] = hpos(h, b), dd = Math.hypot(x - hx, y - hy); if (dd < bd) { bd = dd; best = h; } }
+      if (!best) {
+        if (y > b.y && y < b.y + b.h) { if (Math.abs(x - b.x) < t / 2) best = "w"; else if (Math.abs(x - b.x - b.w) < t / 2) best = "e"; }
+        if (!best && x > b.x && x < b.x + b.w) { if (Math.abs(y - b.y) < t / 2) best = "n"; else if (Math.abs(y - b.y - b.h) < t / 2) best = "s"; }
+      }
+      if (best) return best;
+      return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h ? "move" : "new";
+    }
+    // a box from a fixed corner (ax, ay) towards (x, y), keeping the shape when one is chosen
+    function fromAnchor(ax, ay, x, y) {
+      const r = ratio(), sx = x >= ax ? 1 : -1, sy = y >= ay ? 1 : -1;
+      const maxW = sx > 0 ? IW - ax : ax, maxH = sy > 0 ? IH - ay : ay;
+      let w = clamp(Math.abs(x - ax), MIN, maxW), h = clamp(Math.abs(y - ay), MIN, maxH);
+      if (r) { if (w / h > r) w = h * r; else h = w / r; if (w > maxW) { w = maxW; h = w / r; } if (h > maxH) { h = maxH; w = h * r; } }
+      return { x: sx > 0 ? ax : ax - w, y: sy > 0 ? ay : ay - h, w, h };
+    }
+    cv.addEventListener("pointerdown", (e) => {
+      if (onlyKept || e.button > 0) return;
+      const [x, y] = pt(e);
+      drag = { mode: hit(x, y), x, y, b0: { ...v._ib } };
+      cv.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (onlyKept) { cv.style.cursor = "default"; return; }
+      const [x, y] = pt(e);
+      if (!drag) { const h = hit(x, y); cv.style.cursor = h === "move" ? "move" : h === "new" ? "crosshair" : CURSOR[h]; return; }
+      const b0 = drag.b0, m = drag.mode, r = ratio();
+      if (m === "move") {
+        v._ib = { ...b0, x: clamp(b0.x + x - drag.x, 0, IW - b0.w), y: clamp(b0.y + y - drag.y, 0, IH - b0.h) };
+      } else if (m === "new") {
+        if (Math.abs(x - drag.x) < MIN && Math.abs(y - drag.y) < MIN) return;
+        v._ib = fromAnchor(clamp(drag.x, 0, IW), clamp(drag.y, 0, IH), clamp(x, 0, IW), clamp(y, 0, IH));
+      } else if (m.length === 2) { // corner: the opposite corner stays put
+        const ax = m.includes("w") ? b0.x + b0.w : b0.x, ay = m.includes("n") ? b0.y + b0.h : b0.y;
+        v._ib = fromAnchor(ax, ay, clamp(x, 0, IW), clamp(y, 0, IH));
+      } else if (!r) { // a side, free shape
+        const b = { ...b0 };
+        if (m === "w") { const nx = clamp(x, 0, b0.x + b0.w - MIN); b.w = b0.x + b0.w - nx; b.x = nx; }
+        if (m === "e") b.w = clamp(x - b0.x, MIN, IW - b0.x);
+        if (m === "n") { const ny = clamp(y, 0, b0.y + b0.h - MIN); b.h = b0.y + b0.h - ny; b.y = ny; }
+        if (m === "s") b.h = clamp(y - b0.y, MIN, IH - b0.y);
+        v._ib = b;
+      } else { // a side with a fixed shape: grow from that side, centred the other way
+        const horiz = m === "e" || m === "w", cx = b0.x + b0.w / 2, cy = b0.y + b0.h / 2;
+        let w, h;
+        if (horiz) { w = m === "e" ? x - b0.x : b0.x + b0.w - x; w = clamp(w, MIN, m === "e" ? IW - b0.x : b0.x + b0.w); h = w / r; if (h > IH) { h = IH; w = h * r; } }
+        else { h = m === "s" ? y - b0.y : b0.y + b0.h - y; h = clamp(h, MIN, m === "s" ? IH - b0.y : b0.y + b0.h); w = h * r; if (w > IW) { w = IW; h = w / r; } }
+        const nx = horiz ? (m === "e" ? b0.x : b0.x + b0.w - w) : clamp(cx - w / 2, 0, IW - w);
+        const ny = horiz ? clamp(cy - h / 2, 0, IH - h) : (m === "s" ? b0.y : b0.y + b0.h - h);
+        v._ib = { x: nx, y: ny, w, h };
+      }
+      draw();
+    });
+    ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => { if (drag) { drag = null; ctx.refresh(); } }));
+    cv.addEventListener("keydown", (e) => {
+      const st = (e.shiftKey ? 0.05 : 0.01) * Math.max(IW, IH), mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+      if (!mv || onlyKept) return;
+      e.preventDefault();
+      const b = v._ib; b.x = clamp(b.x + mv[0], 0, IW - b.w); b.y = clamp(b.y + mv[1], 0, IH - b.h);
+      changed();
+    });
+
+    box.append(lab, shapes, tools, cv, info, det);
+    if (ratio() && v._ib.w >= IW && v._ib.h >= IH) fitRatio();
+    draw(); ctx.refresh();
   }
 
   // ---------- Edit PDF / Redact PDF: a page you can mark up ----------
@@ -2614,7 +3006,7 @@ const Tools = (() => {
   async function loadTesseract() {
     if (window.Tesseract) return window.Tesseract;
     await new Promise((res, rej) => {
-      const s = document.createElement("script"); s.src = TESS_URL; s.onload = res;
+      const s = document.createElement("script"); pinScript(s, TESS_URL); s.src = TESS_URL; s.onload = res;
       s.onerror = () => rej(new T.UserError("Couldn't download the text-recognition engine. Check your internet connection."));
       document.head.appendChild(s);
     });
@@ -2625,6 +3017,7 @@ const Tools = (() => {
     ctx.progress("Loading text recognition…");
     const Tess = await loadTesseract();
     const worker = await Tess.createWorker(lang);
+    await worker.setParameters({ tessedit_pageseg_mode: "3" }); // automatic layout: the default ("one block") skips big titles
     try {
       const doc = await T.load(bytes), pdf = await R.openPdf(bytes);
       const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -2697,51 +3090,788 @@ const Tools = (() => {
     g.putImageData(img, 0, 0);
   }
 
-  // ---------- a minimal .docx writer (one paragraph per string, null = page break) ----------
-  const xmlEsc = (s) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
-    .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  async function makeDocx(blocks, rtl, bidiLang) {
-    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-    const rPr = rtl ? `<w:rPr><w:rtl/><w:sz w:val="28"/><w:szCs w:val="28"/>${bidiLang ? `<w:lang w:bidi="${bidiLang}"/>` : ""}</w:rPr>` : "";
-    const body = blocks.map((b) => b === null
-      ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
-      : `<w:p><w:pPr>${rtl ? "<w:bidi/>" : ""}<w:spacing w:after="160"/></w:pPr><w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(b)}</w:t></w:r></w:p>`).join("");
-    await needZip(); const zip = new JSZip();
-    zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
-    zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-    zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
-    return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
-  }
-
   // ---------- JPG to Word: OCR each image into editable paragraphs ----------
   const WORD_OCR_LANGS = [["eng", "English"], ["urd", "Urdu"], ["urd+eng", "Urdu + English"], ["ara", "Arabic"], ["fas", "Persian"], ["hin", "Hindi"], ["ben", "Bengali"],
     ["chi_sim", "Chinese (Simplified)"], ["spa", "Spanish"], ["fra", "French"], ["deu", "German"], ["ita", "Italian"], ["por", "Portuguese"], ["nld", "Dutch"], ["rus", "Russian"], ["tur", "Turkish"], ["ind", "Indonesian"]];
   const BIDI_LANG = { urd: "ur-PK", ara: "ar-SA", fas: "fa-IR" };
+  // ---------- JPG to Word: read a picture of a page and rebuild it as an editable Word layout ----------
+  // 1. straighten the picture, find ruled lines (tables, underlines) and wipe them so they don't confuse the reader
+  // 2. read the words (Tesseract), 3. rebuild lines, paragraphs, lists, headings, tables and pictures
+  // with their sizes, bold, colours and shading, 4. write a .docx with real styles, lists and tables.
+  const OcrDocx = (() => {
+    const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+    const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+    const hex2 = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
+    const hexOf = ([r, g, b]) => (hex2(r) + hex2(g) + hex2(b)).toUpperCase();
+    const BULLET_WORD = /^[•·*°©®»«▪■◦‣●○◆◇►▸➢✓✔٭★⋆\-–—oe]$/;
+    const RTL_CH = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/g, LTR_CH = /[A-Za-z\u00C0-\u024F]/g;
+    const isLtrText = (t) => (t.match(LTR_CH) || []).length > (t.match(RTL_CH) || []).length;
+    // words in reading order. On a right-to-left page the boxes are mirrored, so left-to-right lines read
+    // the other way, and English words inside an Urdu line keep their own order.
+    function orderWords(ws, rtl) {
+      ws.sort((a, b) => a.x0 - b.x0);
+      if (!rtl) return { ws, ltr: true };
+      const ltr = isLtrText(ws.map((w) => w.text).join(" "));
+      if (ltr) return { ws: ws.reverse(), ltr };
+      const out = []; let run = [];
+      for (const w of ws) { if (isLtrText(w.text)) run.push(w); else { out.push(...run.reverse(), w); run = []; } }
+      out.push(...run.reverse());
+      return { ws: out, ltr };
+    }
+    const NUMBERED = /^(?:\(?\d{1,3}[.)]|[a-zA-Z][.)]|[ivxIVX]{1,4}[.)])$/;
+
+    // ---- pixels ----
+    function grayOf(c) {
+      const W = c.width, H = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, g = new Uint8Array(W * H);
+      for (let i = 0, p = 0; i < g.length; i++, p += 4) g[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+      return { g, rgba: d, W, H };
+    }
+    // dark = clearly darker than its surroundings (copes with shadows and uneven light in phone photos)
+    function darkMask(g, W, H, r) {
+      const W1 = W + 1, sum = new Uint32Array(W1 * (H + 1)), m = new Uint8Array(W * H);
+      for (let y = 1; y <= H; y++) { let rs = 0; for (let x = 1; x <= W; x++) { rs += g[(y - 1) * W + x - 1]; sum[y * W1 + x] = sum[(y - 1) * W1 + x] + rs; } }
+      for (let y = 0; y < H; y++) {
+        const ya = Math.max(0, y - r), yb = Math.min(H, y + r + 1);
+        for (let x = 0; x < W; x++) {
+          const xa = Math.max(0, x - r), xb = Math.min(W, x + r + 1), i = y * W + x;
+          const mean = (sum[yb * W1 + xb] - sum[ya * W1 + xb] - sum[yb * W1 + xa] + sum[ya * W1 + xa]) / ((xb - xa) * (yb - ya));
+          // bit 1: ink (text); bit 2: faint ink too (thin grey table lines)
+          m[i] = (g[i] < mean * 0.8 && g[i] < 215 ? 1 : 0) | (g[i] < mean * 0.92 && g[i] < 232 ? 2 : 0);
+        }
+      }
+      return m;
+    }
+    // even out the light: divide by the local paper brightness (removes shadows from phone photos).
+    // Coloured or dark areas (banners, photos) are left alone so white-on-dark text survives.
+    function flatten(px, r) {
+      const { g, rgba, W, H } = px, W1 = W + 1, sum = new Uint32Array(W1 * (H + 1));
+      for (let y = 1; y <= H; y++) { let rs = 0; for (let x = 1; x <= W; x++) { rs += g[(y - 1) * W + x - 1]; sum[y * W1 + x] = sum[(y - 1) * W1 + x] + rs; } }
+      const out = new ImageData(W, H), o = out.data;
+      for (let y = 0; y < H; y++) {
+        const ya = Math.max(0, y - r), yb = Math.min(H, y + r + 1);
+        for (let x = 0; x < W; x++) {
+          const xa = Math.max(0, x - r), xb = Math.min(W, x + r + 1), i = y * W + x, p = i * 4;
+          const mean = (sum[yb * W1 + xb] - sum[ya * W1 + xb] - sum[yb * W1 + xa] + sum[ya * W1 + xa]) / ((xb - xa) * (yb - ya));
+          const sat = Math.max(rgba[p], rgba[p + 1], rgba[p + 2]) - Math.min(rgba[p], rgba[p + 1], rgba[p + 2]);
+          const v = sat > 40 || mean < 70 ? g[i] : Math.min(255, g[i] * 245 / mean);
+          o[p] = o[p + 1] = o[p + 2] = v; o[p + 3] = 255;
+        }
+      }
+      return out;
+    }
+    // the angle the text lines lean at: the one that makes the rows of ink line up best
+    function skewAngle(c) {
+      const s = Math.min(1, 1000 / Math.max(c.width, c.height)), w = Math.max(1, Math.round(c.width * s)), h = Math.max(1, Math.round(c.height * s));
+      const t = document.createElement("canvas"); t.width = w; t.height = h; t.getContext("2d").drawImage(c, 0, 0, w, h);
+      const { g } = grayOf(t), m = darkMask(g, w, h, 12), pts = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] & 1) pts.push(x, y);
+      if (pts.length < 200) return 0;
+      const step = Math.max(2, Math.ceil(pts.length / 2 / 60000)) * 2;
+      const score = (deg) => {
+        const tn = Math.tan(deg * Math.PI / 180), off = Math.abs(tn) * w + 2, hist = new Float32Array(Math.ceil(h + 2 * off));
+        for (let i = 0; i < pts.length; i += step) hist[Math.round(pts[i + 1] - pts[i] * tn + off)]++;
+        let sc = 0; for (let i = 1; i < hist.length; i++) { const dd = hist[i] - hist[i - 1]; sc += dd * dd; }
+        return sc;
+      };
+      let best = 0, bs = -1;
+      for (let a = -8; a <= 8; a += 0.5) { const sc = score(a); if (sc > bs) { bs = sc; best = a; } }
+      const c0 = best;
+      for (let a = c0 - 0.5; a <= c0 + 0.5; a += 0.05) { const sc = score(a); if (sc > bs) { bs = sc; best = a; } }
+      return Math.abs(best) < 0.08 ? 0 : best * Math.PI / 180;
+    }
+    function pageColor(rgba, g) { // the paper: the median of the lightest quarter
+      const hist = new Uint32Array(256); for (let i = 0; i < g.length; i += 7) hist[g[i]]++;
+      let n = 0, total = 0; for (const v of hist) total += v; let cut = 255; for (; cut > 0; cut--) { n += hist[cut]; if (n > total * 0.25) break; }
+      let r = 0, gg = 0, b = 0, k = 0;
+      for (let i = 0; i < g.length; i += 13) if (g[i] >= cut) { r += rgba[i * 4]; gg += rgba[i * 4 + 1]; b += rgba[i * 4 + 2]; k++; }
+      return k ? [r / k, gg / k, b / k] : [255, 255, 255];
+    }
+
+    // ruled lines: long thin runs of (faint) ink, horizontal and vertical; pieces broken at crossings are joined
+    function findRules(m, W, H) {
+      const minH = Math.max(60, W * 0.05), minV = Math.max(40, H * 0.018), maxT = Math.max(7, Math.round(Math.max(W, H) / 320));
+      const on = (i) => m[i] & 2;
+      function scan(len, across, at, minRun) { // at(i, j) -> index; i runs along the line, j across
+        const segs = []; let active = [];
+        for (let j = 0; j < across; j++) {
+          const next = []; let i = 0;
+          while (i < len) {
+            if (!on(at(i, j))) { i++; continue; }
+            let i1 = i, gap = 0;
+            while (i1 + 1 < len) { if (on(at(i1 + 1, j))) { i1++; gap = 0; } else if (gap < 3 && i1 + 2 < len && (on(at(i1 + 2, j)) || on(at(Math.min(len - 1, i1 + 3), j)))) { i1++; gap++; } else break; }
+            if (i1 - i + 1 >= minRun) {
+              const a = active.find((s) => Math.min(s.a1, i1) - Math.max(s.a0, i) > 0.7 * Math.min(s.a1 - s.a0, i1 - i));
+              if (a) { a.a0 = Math.min(a.a0, i); a.a1 = Math.max(a.a1, i1); a.b1 = j; next.push(a); active = active.filter((s) => s !== a); }
+              else { const s = { a0: i, a1: i1, b0: j, b1: j }; segs.push(s); next.push(s); }
+            }
+            i = i1 + 1;
+          }
+          active = next;
+        }
+        // join collinear pieces
+        segs.sort((p, q) => (p.b0 + p.b1) - (q.b0 + q.b1) || p.a0 - q.a0);
+        const out = [];
+        for (const s of segs) {
+          const t = out.find((o) => Math.abs((o.b0 + o.b1) - (s.b0 + s.b1)) <= 6 && s.a0 - o.a1 <= 12 && s.a1 >= o.a0 - 12);
+          if (t) { t.a0 = Math.min(t.a0, s.a0); t.a1 = Math.max(t.a1, s.a1); t.b0 = Math.min(t.b0, s.b0); t.b1 = Math.max(t.b1, s.b1); } else out.push({ ...s });
+        }
+        return out;
+      }
+      // a real rule has clear paper just above and below it (a line of text doesn't)
+      const clearBeside = (s, at, len, across) => {
+        const fr = (j) => { if (j < 0 || j >= across) return 0; let n = 0, k = 0; for (let i = s.a0; i <= s.a1; i += 2) { k++; if (m[at(i, j)] & 1) n++; } return n / Math.max(1, k); };
+        const side = (j0, d) => Math.max(fr(j0 + 2 * d), fr(j0 + 3 * d), fr(j0 + 5 * d), fr(j0 + 7 * d));
+        const before = side(s.b0, -1), after = side(s.b1, 1);
+        return Math.max(before, after) < 0.3 && Math.min(before, after) < 0.15;
+      };
+      const hs = scan(W, H, (i, j) => j * W + i, Math.max(30, W * 0.025)).filter((s) => s.a1 - s.a0 >= minH && s.b1 - s.b0 + 1 <= maxT && clearBeside(s, (i, j) => j * W + i, W, H))
+        .map((s) => ({ x0: s.a0, x1: s.a1, y0: s.b0, y1: s.b1, y: (s.b0 + s.b1) / 2, t: s.b1 - s.b0 + 1 }));
+      const vs = scan(H, W, (i, j) => i * W + j, Math.max(20, minV / 2)).filter((s) => s.a1 - s.a0 >= minV && s.b1 - s.b0 + 1 <= maxT && s.a1 - s.a0 > 3 * (s.b1 - s.b0 + 1) && clearBeside(s, (i, j) => i * W + j, H, W))
+        .map((s) => ({ x0: s.b0, x1: s.b1, y0: s.a0, y1: s.a1, x: (s.b0 + s.b1) / 2, t: s.b1 - s.b0 + 1 }));
+      return { h: hs, v: vs };
+    }
+    const crosses = (h, v, tol) => v.x >= h.x0 - tol && v.x <= h.x1 + tol && h.y >= v.y0 - tol && h.y <= v.y1 + tol;
+    function colourOfRule(r, px, W) {
+      let R = 0, G = 0, B = 0, k = 0;
+      for (let y = Math.round(r.y0); y <= r.y1; y++) for (let x = Math.round(r.x0); x <= r.x1; x += 3) { const i = (y * W + x) * 4; R += px.rgba[i]; G += px.rgba[i + 1]; B += px.rgba[i + 2]; k++; }
+      return k ? [R / k, G / k, B / k] : [0, 0, 0];
+    }
+
+    // straighten, measure, wipe the rules; returns everything the layout step needs
+    async function prepare(bmp) {
+      const m = Math.max(bmp.width, bmp.height), sc = Math.min(3500 / m, Math.max(1, 1800 / m));
+      const c = R.bitmapToCanvas(bmp, sc, true);
+      const angle = skewAngle(c);
+      let page = c;
+      if (angle) {
+        const px0 = grayOf(c), bg = pageColor(px0.rgba, px0.g);
+        page = document.createElement("canvas"); page.width = c.width; page.height = c.height;
+        const g = page.getContext("2d"); g.fillStyle = `rgb(${bg.map(Math.round).join(",")})`; g.fillRect(0, 0, page.width, page.height);
+        g.translate(page.width / 2, page.height / 2); g.rotate(-angle); g.drawImage(c, -c.width / 2, -c.height / 2);
+        c.width = 0;
+      }
+      const px = grayOf(page), W = px.W, H = px.H;
+      px.bg = pageColor(px.rgba, px.g);
+      px.mask = darkMask(px.g, W, H, Math.max(14, Math.round(Math.max(W, H) / 70)));
+      const rules = findRules(px.mask, W, H);
+      // wipe: every horizontal rule, and vertical ones that belong to a grid (a lone bar can stay; it reads as "|")
+      const clean = document.createElement("canvas"); clean.width = W; clean.height = H;
+      const cg = clean.getContext("2d"); cg.putImageData(flatten(px, Math.max(24, Math.round(Math.max(W, H) / 25))), 0, 0);
+      cg.fillStyle = "#fff";
+      const tol = 8;
+      for (const r of rules.h) cg.fillRect(r.x0 - 2, r.y0 - 2, r.x1 - r.x0 + 5, r.y1 - r.y0 + 5);
+      for (const r of rules.v) if (rules.h.some((h) => crosses(h, r, tol))) cg.fillRect(r.x0 - 2, r.y0 - 2, r.x1 - r.x0 + 5, r.y1 - r.y0 + 5);
+      return { page, clean, px, rules, angle };
+    }
+
+    // ---- layout ----
+    async function analyse(data, P, rtl, ocrCell) {
+      const { px, rules } = P, W = px.W, H = px.H, mask = px.mask;
+      const flip = (b) => rtl ? { x0: W - b.x1, x1: W - b.x0, y0: b.y0, y1: b.y1 } : { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 };
+      // words, with the line and reading order Tesseract gave them
+      const words = []; let order = 0, lineNo = 0;
+      for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+        lineNo++;
+        for (const w of l.words || []) {
+          const text = (w.text || "").trim();
+          if (!text || /^[|¦\[\]_~]+$/.test(text)) continue;
+          if (w.confidence < 40 && !/[\p{L}\p{N}]{2}/u.test(text)) continue;
+          words.push({ text: text.replace(/^[|¦]+|[|¦]+$/g, "") || text, ...flip(w.bbox), conf: w.confidence, line: lineNo, ord: order++ });
+        }
+      }
+      const rH = rules.h.map((r) => rtl ? { ...r, x0: W - r.x1, x1: W - r.x0, o: r } : { ...r, o: r });
+      const rV = rules.v.map((r) => rtl ? { ...r, x0: W - r.x1, x1: W - r.x0, x: W - r.x, o: r } : { ...r, o: r });
+      if (!words.length) return { items: [], W, H, empty: true };
+
+      // word style: size class, bold (stroke thickness), colour (its darkest ink)
+      function styleWord(w) {
+        w.h = w.y1 - w.y0;
+        const ox0 = rtl ? W - w.x1 : w.x0, ox1 = rtl ? W - w.x0 : w.x1;
+        let dark = 0, runs = 0, R = 0, G = 0, B = 0, run = 0; const rl = [];
+        const ys = Math.max(0, w.y0), ye = Math.min(H - 1, w.y1), xs = Math.max(0, ox0), xe = Math.min(W - 1, ox1), cols = [];
+        for (let y = ys; y <= ye; y++) {
+          let prev = 0;
+          for (let x = xs; x <= xe; x++) {
+            const i = y * W + x, d = mask[i] & 1;
+            if (d) { dark++; run++; if (!prev) runs++; if ((x + y) % 2 === 0) cols.push(px.g[i], i); }
+            else if (run) { rl.push(run); run = 0; }
+            prev = d;
+          }
+          if (run) { rl.push(run); run = 0; }
+        }
+        // stroke width: the typical horizontal run, leaving out long bars (the top of a T, an underline)
+        rl.sort((a, b) => a - b);
+        const mr = rl.length ? rl[rl.length >> 1] : 0, kept = rl.filter((r) => r <= mr * 1.8);
+        w.stroke = kept.length ? kept.reduce((a, b) => a + b, 0) / kept.length : 0;
+        // the font's size from this word's height and which letters it has: "on" is only x-height tall, "Body" is full
+        const t = w.text;
+        if (/[A-Za-z0-9]/.test(t) && !/[^\x00-\u024f\u2000-\u206f]/.test(t)) {
+          const up = /[A-Zbdfhklt0-9ij!?%$&#@\/\\(){}\[\]|'"]/.test(t) ? 0.72 : 0.5;
+          const down = /[gjpqy(){}\[\]|]/.test(t) ? 0.24 : /[,;]/.test(t) ? 0.1 : 0;
+          w.em = w.h / (up + down);
+        } else w.em = w.h;
+        // colour of the inkiest half
+        const n = cols.length / 2;
+        if (n) {
+          const lums = []; for (let k = 0; k < cols.length; k += 2) lums.push(cols[k]);
+          const cut = median(lums); let k2 = 0;
+          for (let k = 0; k < cols.length; k += 2) if (cols[k] <= cut) { const i = cols[k + 1] * 4; R += px.rgba[i]; G += px.rgba[i + 1]; B += px.rgba[i + 2]; k2++; }
+          w.rgb = k2 ? [R / k2, G / k2, B / k2] : [0, 0, 0];
+        } else w.rgb = [0, 0, 0];
+      }
+      for (const w of words) styleWord(w);
+
+      // ---- ruled tables: grids of rules that cross each other
+      const tables = [];
+      const hUsed = new Set(), vUsed = new Set();
+      const comp = [];
+      const seen = new Set();
+      for (const v of rV) {
+        if (seen.has(v)) continue;
+        const grpV = [v], grpH = []; seen.add(v);
+        for (let i = 0; i < grpV.length; i++) {
+          for (const h of rH) if (!grpH.includes(h) && crosses(h, grpV[i], 8)) grpH.push(h);
+          for (const h of grpH) for (const v2 of rV) if (!seen.has(v2) && crosses(h, v2, 8)) { seen.add(v2); grpV.push(v2); }
+        }
+        if (grpV.length >= 2 && grpH.length >= 2) comp.push({ V: grpV, Hs: grpH });
+      }
+      const dedupe = (vals, tol) => { const s = [...vals].sort((a, b) => a - b), out = []; for (const v of s) if (!out.length || v - out[out.length - 1] > tol) out.push(v); else out[out.length - 1] = (out[out.length - 1] + v) / 2; return out; };
+      for (const { V, Hs } of comp) {
+        const x0 = Math.min(...V.map((v) => v.x)), x1 = Math.max(...V.map((v) => v.x));
+        const y0 = Math.min(...Hs.map((h) => h.y), ...V.map((v) => v.y0)), y1 = Math.max(...Hs.map((h) => h.y), ...V.map((v) => v.y1));
+        const ys = dedupe([y0, y1, ...Hs.filter((h) => h.x1 - h.x0 > (x1 - x0) * 0.3).map((h) => h.y)], 10);
+        const xs = dedupe([x0, x1, ...V.map((v) => v.x)], 10);
+        if (ys.length < 2 || xs.length < 3) continue;
+        V.forEach((v) => vUsed.add(v)); Hs.forEach((h) => hUsed.add(h));
+        const rows = [];
+        for (let r = 0; r + 1 < ys.length; r++) {
+          const ya = ys[r], yb = ys[r + 1], ym = (ya + yb) / 2;
+          if (yb - ya < 8) continue;
+          const cells = [];
+          for (let c = 0; c + 1 < xs.length; c++) {
+            // merged with the cell on its left when no rule divides them in this row
+            const divided = c === 0 || V.some((v) => Math.abs(v.x - xs[c]) < 10 && v.y0 <= ym && v.y1 >= ym);
+            if (!divided && cells.length) { const last = cells[cells.length - 1]; last.span++; last.x1 = xs[c + 1]; continue; }
+            cells.push({ x0: xs[c], x1: xs[c + 1], y0: ya, y1: yb, span: 1, words: [] });
+          }
+          rows.push(cells);
+        }
+        const col = colourOfRule(V[0].o, px, W);
+        tables.push({ x0, x1, y0, y1, xs, rows, ruled: true, border: hexOf(col.map((c) => Math.min(c, 160))), borderSz: clamp(Math.round(Math.min(...V.map((v) => v.t)) / 2), 4, 12) });
+      }
+      // words inside a table go to its cells
+      const inTable = new Set();
+      for (const t of tables) for (const w of words) {
+        const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
+        if (cx < t.x0 || cx > t.x1 || cy < t.y0 || cy > t.y1) continue;
+        for (const row of t.rows) for (const c of row) if (cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1) { c.words.push(w); inTable.add(w); }
+      }
+      // read every ruled cell again on its own: no lines around it, so small numbers and short words come out right
+      if (ocrCell) {
+        let budget = 160;
+        for (const t of tables) for (const row of t.rows) for (const c of row) {
+          if (budget-- <= 0) break;
+          const ix0 = Math.round(c.x0 + 4), ix1 = Math.round(c.x1 - 4), iy0 = Math.round(c.y0 + 3), iy1 = Math.round(c.y1 - 3);
+          if (ix1 - ix0 < 8 || iy1 - iy0 < 8) continue;
+          let ink = 0;
+          for (let y = iy0; y < iy1; y += 2) for (let x = ix0; x < ix1; x += 2) { const ox = rtl ? W - 1 - x : x; if (mask[y * W + ox] & 1) ink++; }
+          if (ink < 4) { c.words = []; continue; }
+          const got = await ocrCell({ left: rtl ? W - ix1 : ix0, top: iy0, width: ix1 - ix0, height: iy1 - iy0 });
+          const ws = [];
+          for (const w of got) {
+            const text = (w.text || "").trim();
+            if (!text || /^[|¦\[\]_~]+$/.test(text) || (w.confidence < 30 && !/[\p{L}\p{N}]/u.test(text))) continue;
+            const nw = { text: text.replace(/^[|¦]+|[|¦]+$/g, "") || text, ...flip(w.bbox), conf: w.confidence, line: -1, ord: 0 };
+            styleWord(nw); ws.push(nw); words.push(nw); inTable.add(nw);
+          }
+          // keep whichever reading is surer: the cell on its own, or the whole page
+          const conf = (a) => a.length ? a.reduce((n, w) => n + w.conf * w.text.length, 0) / a.reduce((n, w) => n + w.text.length, 0) : 0;
+          if (ws.length && (!c.words.length || conf(ws) >= conf(c.words) - 3)) c.words = ws;
+        }
+      }
+
+      // ---- lines: Tesseract's lines, joined again where a line was split into pieces
+      const byLine = new Map();
+      for (const w of words) if (!inTable.has(w)) { if (!byLine.has(w.line)) byLine.set(w.line, []); byLine.get(w.line).push(w); }
+      let lines = [...byLine.values()].map((ws) => mkLine(ws));
+      function mkLine(ws0) {
+        const { ws, ltr } = orderWords(ws0, rtl);
+        const hs = ws.filter((w) => /[\p{L}\p{N}]{2}/u.test(w.text)).map((w) => w.h);
+        return { words: ws, x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)),
+          h: median(hs.length ? hs : ws.map((w) => w.h)), ord: Math.min(...ws.map((w) => w.ord)), ltr };
+      }
+      lines.sort((a, b) => a.ord - b.ord);
+      for (let changed = true; changed;) {
+        changed = false;
+        outer: for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) {
+          if (i === j) continue;
+          const a = lines[i], b = lines[j], ov = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), hh = Math.min(a.h, b.h);
+          const gap = b.x0 - a.x1;
+          if (ov > 0.6 * Math.min(a.y1 - a.y0, b.y1 - b.y0) && gap > -hh && gap < 1.3 * Math.max(a.h, b.h) && Math.abs(a.h - b.h) < 0.35 * hh) {
+            lines[i] = mkLine([...a.words, ...b.words]); lines.splice(j, 1); changed = true; break outer;
+          }
+        }
+      }
+      lines.sort((a, b) => a.ord - b.ord);
+      const body = median(lines.filter((l) => l.words.length >= 4 && !(rtl && l.ltr)).map((l) => l.h)) || median(lines.map((l) => l.h)) || 20;
+      // on an Urdu or Arabic page the English lines have their own body size, and Arabic-script heights vary a lot
+      const ltrBody = rtl ? median(lines.filter((l) => l.ltr && l.words.length >= 3).map((l) => l.h)) || median(lines.filter((l) => l.ltr).map((l) => l.h)) || body : body;
+      const bodyOf = (l) => rtl && l.ltr ? ltrBody : body, arabicLine = (l) => rtl && !l.ltr;
+
+      // ---- borderless tables: three or more rows split into the same short columns by wide gaps
+      const rowsAll = [];
+      for (const l of [...lines].sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1))) {
+        const cy = (l.y0 + l.y1) / 2, r = rowsAll.find((r) => Math.abs(r.cy - cy) < 0.45 * body && Math.abs(r.h - l.h) < 0.5 * body);
+        if (r) { r.lines.push(l); r.y0 = Math.min(r.y0, l.y0); r.y1 = Math.max(r.y1, l.y1); } else rowsAll.push({ lines: [l], cy, h: l.h, y0: l.y0, y1: l.y1 });
+      }
+      rowsAll.sort((a, b) => a.y0 - b.y0);
+      const segsOf = (r) => {
+        const ws = r.lines.flatMap((l) => l.words).sort((a, b) => a.x0 - b.x0), out = []; let cur = null;
+        for (const w of ws) {
+          if (cur && w.x0 - cur.x1 < 1.8 * Math.max(r.h, body * 0.8)) { cur.words.push(w); cur.x1 = Math.max(cur.x1, w.x1); }
+          else { cur = { x0: w.x0, x1: w.x1, words: [w] }; out.push(cur); }
+        }
+        return out;
+      };
+      const tabbed = new Set();
+      for (let i = 0; i < rowsAll.length; i++) {
+        const run = [rowsAll[i]], segs = [segsOf(rowsAll[i])];
+        if (segs[0].length < 2) continue;
+        for (let j = i + 1; j < rowsAll.length; j++) {
+          const p = run[run.length - 1], r = rowsAll[j], sg = segsOf(r);
+          if (r.y0 - p.y1 > 1.8 * body || sg.length < 2) break;
+          run.push(r); segs.push(sg);
+        }
+        if (run.length < 3) continue;
+        const cells = segs.flat();
+        if (cells.reduce((n, c) => n + c.words.length, 0) / cells.length > 4) continue; // two columns of running text, not a table
+        const iv = cells.map((c) => [c.x0, c.x1]).sort((a, b) => a[0] - b[0]), colsR = [];
+        for (const [a, b] of iv) { const last = colsR[colsR.length - 1]; if (last && a <= last[1] + body * 0.6) last[1] = Math.max(last[1], b); else colsR.push([a, b]); }
+        if (colsR.length < 2 || colsR.length > 12) continue;
+        const colOf = (c) => colsR.findIndex(([a, b]) => c.x0 >= a - 2 && c.x0 <= b);
+        if (!segs.every((ss) => new Set(ss.map(colOf)).size === ss.length)) continue;
+        const xs = [colsR[0][0] - body * 0.3];
+        for (let c = 1; c < colsR.length; c++) xs.push((colsR[c - 1][1] + colsR[c][0]) / 2);
+        xs.push(colsR[colsR.length - 1][1] + body * 0.3);
+        const rows = segs.map((ss, r) => xs.slice(0, -1).map((x, c) => ({ x0: x, x1: xs[c + 1], y0: run[r].y0, y1: run[r].y1, span: 1, words: (ss.find((s) => colOf(s) === c) || { words: [] }).words })));
+        run.forEach((r) => r.lines.forEach((l) => tabbed.add(l)));
+        tables.push({ x0: xs[0], x1: xs[xs.length - 1], y0: run[0].y0, y1: run[run.length - 1].y1, xs, rows, ruled: false });
+        i += run.length - 1;
+      }
+      lines = lines.filter((l) => !tabbed.has(l));
+      if (!lines.length && !tables.length) return { items: [], W, H, empty: true };
+
+      // ---- page geometry
+      const xs0 = lines.map((l) => l.x0).concat(tables.map((t) => t.x0)), xs1 = lines.map((l) => l.x1).concat(tables.map((t) => t.x1));
+      const L = Math.min(...xs0), Rr = Math.max(...xs1);
+      const topY = Math.min(...lines.map((l) => l.y0).concat(tables.map((t) => t.y0))), Bm = Math.max(...lines.map((l) => l.y1).concat(tables.map((t) => t.y1)));
+      const ptPerPx = 595 / W;
+      let mL = clamp(L * ptPerPx, 40, 100), mR = clamp((W - Rr) * ptPerPx, 40, 100);
+      const hs = (595 - mL - mR) / Math.max(1, Rr - L); // pt per px across the text
+      const bodyEm = median(lines.filter((l) => Math.abs(l.h - body) < body * 0.2).flatMap((l) => l.words.map((w) => w.em))) || body;
+      const bodyPt = body * ptPerPx * 0.98, norm = bodyPt < 9.5 || bodyPt > 12.5 ? 11 / bodyPt : 1;
+      const sizeOf = (h) => clamp(Math.round(h * ptPerPx * 0.98 * norm * 2), 14, 144); // half-points
+      const page = { mL, mR, mT: clamp(topY * ptPerPx, 36, 90), mB: clamp((H - Bm) * ptPerPx, 36, 90), hs, L, R: Rr };
+
+      // bold: thicker strokes than the body text of the same size
+      const latin = (w) => w.em !== w.h || /^[\x00-\u024f]+$/.test(w.text);
+      const refOf = (pick) => { const ws = words.filter((w) => w.stroke && pick(w)); const em = median(ws.map((w) => w.em)); return median(ws.filter((w) => Math.abs(w.em - em) < em * 0.25).map((w) => w.stroke / w.em)) || 0; };
+      const refL = refOf(latin), refA = refOf((w) => !latin(w));
+      for (const w of words) { const ref = (latin(w) ? refL : refA) || refL || refA || 0.1; w.br = w.stroke / Math.max(1, w.em) / ref; w.bold = w.br > 1.28 && /[\p{L}\p{N}]/u.test(w.text); }
+      // a stray thick word in a plain line is usually noise; a run of them, or a whole line, is real bold
+      const smoothBold = (ws) => {
+        const chars = (a) => a.reduce((n, w) => n + w.text.length, 0), tot = chars(ws), bc = chars(ws.filter((w) => w.bold));
+        if (!tot) return;
+        if (bc >= 0.65 * tot) { for (const w of ws) if (w.br > 1.08) w.bold = true; return; }
+        if (ws.some((w) => !latin(w))) { for (const w of ws) if (!latin(w)) w.bold = false; }
+        ws.forEach((w, i) => { if (w.bold && (!latin(w) || w.br < 1.5) && !(ws[i - 1] && ws[i - 1].bold) && !(ws[i + 1] && ws[i + 1].bold) && !/[:：]$/.test(w.text)) w._drop = true; });
+        for (const w of ws) if (w._drop) { w.bold = false; delete w._drop; }
+      };
+      for (const l of lines) smoothBold([...l.words].sort((a, b) => a.x0 - b.x0));
+      // colour: near-black ink is black; greys and colours are kept
+      const inkL = median(words.filter((w) => Math.abs(w.h - body) < body * 0.25).map((w) => (w.rgb[0] + w.rgb[1] + w.rgb[2]) / 3)) || 40;
+      for (const w of words) {
+        const [r, g, b] = w.rgb, sat = Math.max(r, g, b) - Math.min(r, g, b), lum = (r + g + b) / 3;
+        w.color = sat < 40 ? (lum < inkL + 30 ? null : hexOf([lum, lum, lum].map((v) => Math.min(v, 150)))) : hexOf(w.rgb.map((v) => v * 0.92));
+      }
+      const runsOf = (ws, sz) => {
+        const out = [];
+        for (const w of ws) {
+          const last = out[out.length - 1];
+          if (last && last.b === w.bold && last.color === w.color && last.sz === sz) last.t += " " + w.text;
+          else out.push({ t: (out.length ? " " : "") + w.text, b: w.bold, color: w.color, sz });
+        }
+        return out;
+      };
+
+      // ---- bullets: a word that is really a bullet, or a dot of ink just left of the line
+      function bulletOf(l) {
+        const f = l.words[0], s = l.words[1];
+        if (f && s && BULLET_WORD.test(f.text) && (rtl && l.ltr ? f.x0 - s.x1 : s.x0 - f.x1) > 0.25 * l.h) { l.words = l.words.slice(1); l.x0 = s.x0; return true; }
+        if (/^[•●▪■◦‣٭]$/.test(f.text.charAt(0)) && f.text.length > 1) { f.text = f.text.slice(1); return true; }
+        const h = l.h, xa = Math.max(0, Math.round(l.x0 - 2.6 * h)), xb = Math.round(l.x0 - 0.2 * h), ya = Math.round(l.y0 + 0.1 * h), yb = Math.round(l.y1 - 0.1 * h);
+        if (xb <= xa) return false;
+        let bx0 = 1e9, bx1 = -1, by0 = 1e9, by1 = -1, n = 0;
+        for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
+          const ox = rtl ? W - 1 - x : x;
+          if (ox < 0 || ox >= W || !(mask[y * W + ox] & 1)) continue;
+          n++; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+        }
+        if (!n) return false;
+        const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+        return bw <= 0.6 * h && bh <= 0.6 * h && bw >= 0.12 * h && bh >= 0.12 * h && n > 0.35 * bw * bh;
+      }
+
+      // ---- pictures, then reading order: cut the page into bands and columns (XY-cut)
+      const pics = findPictures(P, words, tables, rules, body, rtl);
+      const usedRules = new Set([...hUsed, ...vUsed]);
+      const boxes = [
+        ...lines.map((l) => ({ kind: "line", l, x0: l.x0, x1: l.x1, y0: l.y0, y1: l.y1 })),
+        ...tables.map((t) => ({ kind: "table", t, x0: t.x0, x1: t.x1, y0: t.y0, y1: t.y1 })),
+        ...pics.map((pc) => ({ kind: "img", pc, x0: pc.x0, x1: pc.x1, y0: pc.y0, y1: pc.y1 })),
+        ...rH.filter((r) => !usedRules.has(r) && r.x1 - r.x0 >= Math.min(8 * body, (Rr - L) * 0.3)).map((r) => ({ kind: "rule", r, x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1 })),
+      ];
+      const spanY = (p) => [Math.min(...p.map((b) => b.y0)), Math.max(...p.map((b) => b.y1))];
+      function xycut(bs) {
+        if (bs.length <= 1) return bs;
+        const byY = [...bs].sort((a, b) => a.y0 - b.y0), hCuts = []; let my = byY[0].y1;
+        for (let i = 1; i < byY.length; i++) { if (byY[i].y0 >= my - 1) hCuts.push([i, byY[i].y0 - my]); my = Math.max(my, byY[i].y1); }
+        const byX = [...bs].sort((a, b) => a.x0 - b.x0), vCuts = []; let mx = byX[0].x1;
+        for (let i = 1; i < byX.length; i++) { if (byX[i].x0 - mx >= 1.2 * body) vCuts.push(i); mx = Math.max(mx, byX[i].x1); }
+        const bigH = Math.max(0, ...hCuts.map((c) => c[1]));
+        if (vCuts.length && bigH < 2.5 * body) { // side-by-side columns, unless a clear break runs across the page
+          const parts = []; let s0 = 0; for (const i of vCuts) { parts.push(byX.slice(s0, i)); s0 = i; } parts.push(byX.slice(s0));
+          const ok = parts.every((p, i) => parts.some((q, j) => { if (j === i) return false; const a = spanY(p), b = spanY(q); return Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0.3 * Math.min(a[1] - a[0], b[1] - b[0]); }));
+          if (ok) return parts.flatMap(xycut);
+        }
+        if (hCuts.length) { const parts = []; let s0 = 0; for (const [i] of hCuts) { parts.push(byY.slice(s0, i)); s0 = i; } parts.push(byY.slice(s0)); return parts.flatMap(xycut); }
+        return byY;
+      }
+      const seq = xycut(boxes);
+
+      // ---- paragraphs
+      const gaps = [];
+      for (let i = 1; i < seq.length; i++) if (seq[i].kind === "line" && seq[i - 1].kind === "line") {
+        const a = seq[i - 1].l, b = seq[i].l, g = b.y0 - a.y1;
+        if (g > 0 && g < 2 * body && Math.abs(a.h - body) < 0.25 * body && Math.abs(b.h - body) < 0.25 * body) gaps.push(g);
+      }
+      const lineGap = median(gaps) || body * 0.5;
+      const blocks = [];
+      let cur = null;
+      for (const bx of seq) {
+        if (bx.kind !== "line") { cur = null; blocks.push(bx); continue; }
+        const l = bx.l;
+        const isBul = bulletOf(l), first = l.words[0].text, isNum = !isBul && NUMBERED.test(first) && l.words.length > 1;
+        const ratio = l.h / bodyOf(l);
+        const isHead = !isBul && ratio >= (arabicLine(l) ? 1.45 : 1.18) && l.words.length <= 14;
+        const prev = cur && cur.lines[cur.lines.length - 1];
+        const gap = prev ? l.y0 - prev.y1 : 1e9;
+        const sameCol = prev && (Math.abs(l.x0 - cur.textX) < 1.4 * body || (cur.lines.length === 1 && l.x0 < cur.textX && cur.textX - l.x0 < 4 * body && !cur.list));
+        const prevShortEnd = prev && prev.x1 < Math.max(...cur.lines.map((x) => x.x1), l.x1) - 5 * body && /[.!?:;”"]$/.test(prev.words[prev.words.length - 1].text);
+        const cont = cur && !isBul && !isNum && !isHead && !cur.head && gap > -0.3 * body && gap < lineGap + 0.45 * body
+          && Math.abs(l.h - prev.h) < (arabicLine(l) && arabicLine(prev) ? 0.5 : 0.22) * body && !!prev.ltr === !!l.ltr && sameCol && !prevShortEnd;
+        if (cont) { cur.lines.push(l); if (cur.lines.length === 2 && !cur.list) cur.textX = l.x0; continue; }
+        cur = { lines: [l], list: isBul ? "bullet" : isNum ? "num" : null, head: isHead ? (ratio >= (arabicLine(l) ? 1.8 : 1.55) ? 1 : ratio >= (arabicLine(l) ? 1.6 : 1.3) ? 2 : 3) : 0, textX: isNum && l.words[1] ? l.words[1].x0 : l.x0 };
+        blocks.push({ kind: "para", p: cur });
+      }
+
+      // ---- blocks to docx items: paragraphs with alignment, indents, borders and shading; tables; pictures; rules
+      const items = [];
+      const xmid = (L + Rr) / 2;
+      const bgAt = (x0, y0, x1, y1) => { // the background colour inside a box: its lightest non-ink pixels (soft letter edges left out)
+        const sm = [];
+        const sx = Math.max(3, Math.round((x1 - x0) / 80)), sy = Math.max(2, Math.round((y1 - y0) / 16));
+        for (let y = Math.max(0, Math.round(y0)); y < Math.min(H, y1); y += sy) for (let x = Math.max(0, Math.round(x0)); x < Math.min(W, x1); x += sx) {
+          const ox = rtl ? W - 1 - x : x, i = y * W + ox;
+          if (px.mask[i] & 1) continue; sm.push(px.g[i], i);
+        }
+        if (!sm.length) return null;
+        const gs = []; for (let k = 0; k < sm.length; k += 2) gs.push(sm[k]); gs.sort((p, q) => p - q);
+        const cut = gs[Math.floor(gs.length * 0.6)];
+        let R = 0, G = 0, B = 0, k2 = 0;
+        for (let k = 0; k < sm.length; k += 2) if (sm[k] >= cut) { const i = sm[k + 1] * 4; R += px.rgba[i]; G += px.rgba[i + 1]; B += px.rgba[i + 2]; k2++; }
+        return k2 ? [R / k2, G / k2, B / k2] : null;
+      };
+      const dist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+      const lum = (c) => (c[0] + c[1] + c[2]) / 3, satOf = (c) => Math.max(...c) - Math.min(...c);
+      // is the paper evenly lit? A phone photo darkens toward one side, which must not read as shading
+      const uneven = (() => {
+        const lv = [], tx = 4, ty = 5;
+        for (let a = 0; a < tx; a++) for (let b = 0; b < ty; b++) { const c = bgAt(a * W / tx, b * H / ty, (a + 1) * W / tx, (b + 1) * H / ty); if (c && satOf(c) < 30) lv.push(lum(c)); }
+        lv.sort((a, b) => a - b);
+        return lv.length > 4 && lv[lv.length - 2] - lv[1] > 18;
+      })();
+      // a fill counts only if it differs from the paper around it the same way on every side
+      const shaded = (inner, outs) => {
+        outs = outs.filter(Boolean);
+        if (!inner || !outs.length || dist(inner, [0, 0, 0]) < 90) return false;
+        if (uneven) return outs.every((o) => satOf(inner) - satOf(o) > 25 && dist(inner, o) > 20);
+        const sg = outs.map((o) => Math.sign(lum(inner) - lum(o)));
+        return outs.every((o) => dist(inner, o) > 14) && (sg.every((v) => v === sg[0]) || outs.every((o) => satOf(inner) - satOf(o) > 25));
+      };
+      const ruleBorder = (r) => ({ color: hexOf(colourOfRule(r.o, px, W)), sz: clamp(Math.round(r.t * ptPerPx * 8), 4, 24) });
+      for (const bk of blocks) {
+        if (bk.kind === "para") items.push(paraItem(bk.p));
+        else if (bk.kind === "table") items.push(tableItem(bk.t));
+        else if (bk.kind === "img") {
+          const pc = bk.pc;
+          items.push({ type: "img", canvas: pc.canvas, wPt: Math.min((pc.x1 - pc.x0) * hs, 595 - mL - mR), ratio: (pc.y1 - pc.y0) / (pc.x1 - pc.x0), y0: pc.y0, y1: pc.y1,
+            align: Math.abs((pc.x0 + pc.x1) / 2 - xmid) < 2 * body && pc.x0 > L + 3 * body ? "center" : null });
+        } else { // a rule: the bottom border of the paragraph just above it, or a divider on its own
+          const r = bk.r, last = items[items.length - 1];
+          if (last && last.type === "p" && !last.rule && !last.bBottom && r.y0 >= last.y1 - 0.2 * body && r.y0 - last.y1 < 1.4 * body && Math.min(r.x1, last.x1) - Math.max(r.x0, last.x0) > 0.5 * (last.x1 - last.x0)) last.bBottom = ruleBorder(r);
+          else items.push({ type: "p", runs: [], y0: r.y0, y1: r.y1, x0: r.x0, x1: r.x1, bBottom: ruleBorder(r), rule: true });
+        }
+      }
+      function paraItem(p) {
+        const ls = p.lines, x0 = Math.min(...ls.map((l) => l.x0)), x1 = Math.max(...ls.map((l) => l.x1)), y0 = ls[0].y0, y1 = ls[ls.length - 1].y1;
+        const h = median(ls.map((l) => l.h)), hb = h * body / bodyOf(ls[0]);
+        const sz = sizeOf(!p.head && (arabicLine(ls[0]) || Math.abs(hb / body - 1) < 0.12) ? body : hb);
+        const runs = [];
+        ls.forEach((l, i) => {
+          const ws = l.words.slice(), rr = runsOf(ws, sz);
+          if (i && runs.length) {
+            const last = runs[runs.length - 1], prevText = last.t;
+            if (/[\p{L}]-$/u.test(prevText) && /^\p{Ll}/u.test(ws[0].text)) { last.t = prevText.slice(0, -1); rr[0].t = rr[0].t.trimStart(); }
+            else rr[0].t = " " + rr[0].t.trimStart();
+          }
+          runs.push(...rr);
+        });
+        let align = null;
+        const centred = ls.every((l) => Math.abs((l.x0 + l.x1) / 2 - xmid) < 1.5 * body) && x0 > L + 3 * body;
+        if (centred) align = "center";
+        else if (ls.length === 1 && x1 > Rr - body && x0 > L + (Rr - L) * 0.45) align = "right";
+        else if (ls.length >= 2 && ls.slice(0, -1).every((l) => l.x1 > x1 - 0.9 * body)) align = "both";
+        const item = { type: "p", runs, align, y0, y1, x0, x1, h };
+        if (rtl && ls.filter((l) => l.ltr).length > ls.length / 2) { // an English paragraph on an Urdu page: mirror back
+          item.ltr = true;
+          item.align = centred ? "center" : ls.length >= 2 && ls.slice(0, -1).every((l) => l.x0 < x0 + 0.9 * body && l.x1 > x1 - 0.9 * body) ? "both"
+            : x1 > Rr - 1.5 * body ? null : x0 < L + body ? "right" : null;
+          if (p.head) item.style = "Heading" + p.head;
+          if (p.list === "bullet") { item.list = "bullet"; item.align = null; }
+          return item;
+        }
+        if (p.head) item.style = "Heading" + p.head;
+        if (p.list === "bullet") { item.list = "bullet"; item.ind = Math.max(0, (p.textX - L) * hs - 18); }
+        else if (p.list === "num") { item.ind = Math.max(0, (p.textX - L) * hs); item.hang = Math.max(14, (p.textX - x0) * hs); }
+        else if (!centred) {
+          const left = (Math.min(...ls.slice(1).map((l) => l.x0), ls.length > 1 ? 1e9 : ls[0].x0) - L) * hs;
+          const firstX = (ls[0].x0 - L) * hs, base = ls.length > 1 ? left : firstX;
+          if (base > 8) item.ind = base;
+          if (ls.length > 1 && Math.abs(firstX - left) > 8) item.first = firstX - left;
+        }
+        // shading behind the text (a coloured box), compared with the paper just outside it
+        const inner = bgAt(x0 - 0.3 * body, y0, x1 + 0.3 * body, y1);
+        const outs = [L - 0.8 * body > 4 ? bgAt(Math.max(0, L - 3 * body), y0, L - 0.8 * body, y1) : null, Rr + 0.8 * body < W - 4 ? bgAt(Rr + 0.8 * body, y0, Math.min(W, Rr + 3 * body), y1) : null];
+        if (!outs[0] && !outs[1]) outs.push(px.bg);
+        if (shaded(inner, outs)) item.shade = hexOf(inner);
+        // a bar just left of it becomes its left border
+        const bar = rV.find((r) => !usedRules.has(r) && r.x1 <= x0 && x0 - r.x1 < 3.5 * body && Math.min(r.y1, y1 + body) - Math.max(r.y0, y0 - body) > 0.6 * (r.y1 - r.y0));
+        if (bar) { usedRules.add(bar); item.bLeft = { color: hexOf(colourOfRule(bar.o, px, W)), sz: clamp(Math.round(bar.t * ptPerPx * 8), 4, 48), space: Math.round((x0 - bar.x1) * hs) }; }
+        return item;
+      }
+      function tableItem(t) {
+        const tw = [], tws = t.rows.flat().flatMap((c) => c.words);
+        const tsz = sizeOf(body * (median(tws.map((w) => w.em)) || bodyEm) / bodyEm);
+        for (let c = 0; c + 1 < t.xs.length; c++) tw.push(Math.max(10, (t.xs[c + 1] - t.xs[c]) * hs));
+        const rows = t.rows.map((cells) => cells.map((c) => {
+          c.words.sort((a, b) => a.y0 - b.y0);
+          const lns = []; for (const w of c.words) { const l = lns.find((x) => Math.abs((x.y0 + x.y1) / 2 - (w.y0 + w.y1) / 2) < 0.5 * w.h); if (l) { l.ws.push(w); l.y0 = Math.min(l.y0, w.y0); l.y1 = Math.max(l.y1, w.y1); } else lns.push({ ws: [w], y0: w.y0, y1: w.y1 }); }
+          lns.sort((a, b) => a.y0 - b.y0);
+          for (const l of lns) smoothBold([...l.ws].sort((a, b) => a.x0 - b.x0));
+          const paras = lns.map((l) => runsOf(orderWords(l.ws, rtl).ws, tsz));
+          const wx0 = c.words.length ? Math.min(...c.words.map((w) => w.x0)) : 0, wx1 = c.words.length ? Math.max(...c.words.map((w) => w.x1)) : 0;
+          const lgap = wx0 - c.x0, rgap = c.x1 - wx1;
+          const align = !c.words.length ? null : rgap < lgap * 0.5 && lgap > 1.5 * body ? "right" : Math.abs(lgap - rgap) < 0.25 * (lgap + rgap) && lgap > 1.5 * body ? "center" : null;
+          let shade = null;
+          if (t.ruled) { const bg = bgAt(c.x0 + 5, c.y0 + 5, c.x1 - 5, c.y1 - 5); if (bg && (uneven ? shaded(bg, [px.bg]) : dist(bg, px.bg) > 12)) shade = hexOf(bg); }
+          return { paras: paras.length ? paras : [[]], span: c.span, align, shade };
+        }));
+        return { type: "table", cols: tw, rows, ruled: t.ruled, border: t.border, borderSz: t.borderSz, y0: t.y0, y1: t.y1, x0: t.x0, x1: t.x1 };
+      }
+      // space after each block from the real gap to the next one
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], nx = items[i + 1];
+        const g = nx && nx.y0 > it.y1 ? (nx.y0 - it.y1) : lineGap;
+        it.after = clamp(Math.round((g - lineGap) * ptPerPx * norm), 0, 36);
+      }
+      return { items, page, empty: false, rtl };
+    }
+
+    function findPictures(P, words, tables, rules, body, rtl) {
+      const { px, page } = P, W = px.W, H = px.H, S = Math.max(8, Math.round(Math.max(W, H) / 220));
+      const gw = Math.ceil(W / S), gh = Math.ceil(H / S), ink = new Uint8Array(gw * gh), bg = px.bg;
+      for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+        let n = 0, k = 0;
+        for (let y = gy * S; y < Math.min(H, gy * S + S); y += 2) for (let x = gx * S; x < Math.min(W, gx * S + S); x += 2) {
+          const i = y * W + x, r = px.rgba[i * 4], g = px.rgba[i * 4 + 1], b = px.rgba[i * 4 + 2];
+          k++; if ((px.mask[i] & 1) || Math.max(r, g, b) - Math.min(r, g, b) > 70 || Math.abs(px.g[i] - (bg[0] * 77 + bg[1] * 150 + bg[2] * 29) / 256) > 90) n++;
+        }
+        ink[gy * gw + gx] = n > k * 0.12 ? 1 : 0;
+      }
+      const clear = (x0, y0, x1, y1, pad) => {
+        for (let gy = Math.max(0, Math.floor((y0 - pad) / S)); gy <= Math.min(gh - 1, Math.floor((y1 + pad) / S)); gy++)
+          for (let gx = Math.max(0, Math.floor((x0 - pad) / S)); gx <= Math.min(gw - 1, Math.floor((x1 + pad) / S)); gx++) ink[gy * gw + gx] = 0;
+      };
+      const ux = (b) => rtl ? [W - b.x1, W - b.x0] : [b.x0, b.x1];
+      for (const w of words) { const [a, b] = ux(w); clear(a, w.y0, b, w.y1, body * 0.5); }
+      for (const t of tables) { const [a, b] = ux(t); clear(a, t.y0, b, t.y1, body * 0.4); }
+      for (const r of rules.h.concat(rules.v)) clear(r.x0, r.y0, r.x1, r.y1, S);
+      const seen = new Uint8Array(gw * gh), out = [];
+      for (let i = 0; i < ink.length; i++) {
+        if (!ink[i] || seen[i]) continue;
+        const st = [i]; seen[i] = 1; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
+        while (st.length) {
+          const j = st.pop(), x = j % gw, y = (j / gw) | 0; n++;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= gw || yy >= gh) continue;
+            const k = yy * gw + xx; if (ink[k] && !seen[k]) { seen[k] = 1; st.push(k); }
+          }
+        }
+        const bx0 = x0 * S, by0 = y0 * S, bx1 = Math.min(W, (x1 + 1) * S), by1 = Math.min(H, (y1 + 1) * S);
+        const bw = bx1 - bx0, bh = by1 - by0;
+        if (bw < Math.max(4 * body, W * 0.05) || bh < Math.max(3 * body, H * 0.03) || n < 12) continue;
+        if (bx0 <= S || by0 <= S || bx1 >= W - S || by1 >= H - S) continue; // touching the edge: the table or desk around a photo
+        if (n < (x1 - x0 + 1) * (y1 - y0 + 1) * 0.25) continue; // a loose scatter, not a picture
+        const c = document.createElement("canvas"); c.width = bw; c.height = bh;
+        c.getContext("2d").drawImage(page, bx0, by0, bw, bh, 0, 0, bw, bh);
+        const fx0 = rtl ? W - bx1 : bx0, fx1 = rtl ? W - bx0 : bx1;
+        out.push({ x0: fx0, x1: fx1, y0: by0, y1: by1, canvas: c });
+      }
+      return out;
+    }
+
+    // ---- .docx ----
+    const esc = (s) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const tw = (pt) => Math.round(pt * 20);
+    async function build(pages, opts) {
+      const rtl = !!opts.rtl, lang = opts.bidiLang, media = [];
+      const rPr = (r) => {
+        let s = "";
+        if (r.b) s += "<w:b/><w:bCs/>";
+        if (r.color) s += `<w:color w:val="${r.color}"/>`;
+        if (r.sz) s += `<w:sz w:val="${r.sz}"/><w:szCs w:val="${r.sz}"/>`;
+        if (rtl && /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(r.t)) s += "<w:rtl/>";
+        if (lang) s += `<w:lang w:bidi="${lang}"/>`;
+        return s ? `<w:rPr>${s}</w:rPr>` : "";
+      };
+      const run = (r) => `<w:r>${rPr(r)}<w:t xml:space="preserve">${esc(r.t)}</w:t></w:r>`;
+      const para = (it, inCell) => {
+        let p = "";
+        if (it.style) p += `<w:pStyle w:val="${it.style}"/><w:keepNext/>`;
+        if (it.list === "bullet") p += '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>';
+        if (it.bLeft || it.bBottom) {
+          p += "<w:pBdr>";
+          if (it.bLeft) p += `<w:left w:val="single" w:sz="${it.bLeft.sz}" w:space="${clamp(it.bLeft.space || 8, 4, 31)}" w:color="${it.bLeft.color}"/>`;
+          if (it.bBottom) p += `<w:bottom w:val="single" w:sz="${it.bBottom.sz}" w:space="1" w:color="${it.bBottom.color}"/>`;
+          p += "</w:pBdr>";
+        }
+        if (it.shade) p += `<w:shd w:val="clear" w:color="auto" w:fill="${it.shade}"/>`;
+        const R2L = rtl && !it.ltr;
+        if (R2L) p += "<w:bidi/>";
+        p += inCell ? '<w:spacing w:before="0" w:after="0"/>' : `<w:spacing w:before="${it.style ? 120 : 0}" w:after="${tw(it.after != null ? it.after : 6)}"/>`;
+        if (it.list === "bullet") p += `<w:ind w:${R2L ? "right" : "left"}="${tw((it.ind || 0) + 18)}" w:hanging="360"/>`;
+        else if (it.hang) p += `<w:ind w:${R2L ? "right" : "left"}="${tw((it.ind || 0))}" w:hanging="${tw(it.hang)}"/>`;
+        else if (it.ind || it.first) p += `<w:ind w:${R2L ? "right" : "left"}="${tw(Math.max(0, it.ind || 0))}"${it.first ? (it.first > 0 ? ` w:firstLine="${tw(it.first)}"` : ` w:hanging="${tw(-it.first)}"`) : ""}/>`;
+        if (it.align && !(R2L && (it.align === "left" || it.align === "right"))) p += `<w:jc w:val="${it.align}"/>`;
+        return `<w:p><w:pPr>${p}</w:pPr>${(it.runs || []).map(run).join("")}</w:p>`;
+      };
+      const table = (t) => {
+        const total = t.cols.reduce((a, b) => a + b, 0);
+        const bd = t.ruled ? `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="single" w:sz="${t.borderSz || 4}" w:space="0" w:color="${t.border || "808080"}"/>`).join("")}</w:tblBorders>`
+          : `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="nil"/>`).join("")}</w:tblBorders>`;
+        let x = `<w:tbl><w:tblPr>${rtl ? "<w:bidiVisual/>" : ""}<w:tblW w:w="${tw(total)}" w:type="dxa"/>${bd}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${t.ruled ? 100 : 0}" w:type="dxa"/><w:right w:w="${t.ruled ? 100 : 60}" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr><w:tblGrid>`;
+        x += t.cols.map((c) => `<w:gridCol w:w="${tw(c)}"/>`).join("") + "</w:tblGrid>";
+        for (const row of t.rows) {
+          x += "<w:tr>";
+          let ci = 0;
+          for (const c of row) {
+            const w = t.cols.slice(ci, ci + c.span).reduce((a, b) => a + b, 0); ci += c.span;
+            x += `<w:tc><w:tcPr><w:tcW w:w="${tw(w)}" w:type="dxa"/>${c.span > 1 ? `<w:gridSpan w:val="${c.span}"/>` : ""}${c.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.shade}"/>` : ""}<w:vAlign w:val="center"/></w:tcPr>`;
+            x += c.paras.map((runs) => para({ runs, align: c.align }, true)).join("") + "</w:tc>";
+          }
+          x += "</w:tr>";
+        }
+        return x + '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr></w:p>';
+      };
+      let pic = 0;
+      const image = async (it, textW) => {
+        const blob = await R.toBlob(it.canvas, "image/png"), bytes = await R.blobBytes(blob);
+        pic++; const name = `image${pic}.png`, rid = `rIdImg${pic}`; media.push({ name, bytes, rid });
+        const wPt = Math.min(it.wPt, textW), hPt = wPt * it.ratio, cx = Math.round(wPt * 12700), cy = Math.round(hPt * 12700);
+        return `<w:p><w:pPr>${rtl ? "<w:bidi/>" : ""}<w:spacing w:before="0" w:after="${tw(it.after != null ? it.after : 6)}"/>${it.align ? `<w:jc w:val="${it.align}"/>` : ""}</w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${pic}" name="Picture ${pic}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${pic}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+      };
+      const first = pages[0].page, textW = 595 - first.mL - first.mR;
+      let body = "";
+      for (const [i, pg] of pages.entries()) {
+        if (i) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+        for (const it of pg.items) body += it.type === "table" ? table(it) : it.type === "img" ? await image(it, textW) : para(it);
+      }
+      const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+      const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(first.mT)}" w:right="${tw(first.mR)}" w:bottom="${tw(first.mB)}" w:left="${tw(first.mL)}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+      const font = rtl ? '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Jameel Noori Nastaleeq"/>' : '<w:rFonts w:ascii="Calibri" w:eastAsia="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>';
+      const head = (id, name, sz) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="${+id.slice(-1) - 1}"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
+      const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-GB"${lang ? ` w:bidi="${lang}"` : ""}/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${head("Heading1", "heading 1", 32)}${head("Heading2", "heading 2", 26)}${head("Heading3", "heading 3", 24)}<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720"/></w:pPr></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+      const numbering = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+      await needZip(); const zip = new JSZip();
+      zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
+      zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'
+        + media.map((m) => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join("") + "</Relationships>");
+      zip.file("word/document.xml", doc);
+      zip.file("word/styles.xml", styles);
+      zip.file("word/numbering.xml", numbering);
+      for (const m of media) zip.file("word/media/" + m.name, m.bytes);
+      return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+    }
+    return { prepare, analyse, build };
+  })();
+
   async function imagesToDocx(files, lang, ctx) {
     ctx.progress("Loading text recognition…");
     const Tess = await loadTesseract();
     const worker = await Tess.createWorker(lang);
-    const main = lang.split("+")[0], rtl = !!BIDI_LANG[main], blocks = [];
-    let found = 0;
+    await worker.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" }); // automatic layout: the default ("one block") skips big titles
+    const main = lang.split("+")[0], rtl = !!BIDI_LANG[main], pages = [];
+    let found = 0, pictures = 0, tables = 0, blank = 0;
     try {
       for (const [i, f] of files.entries()) {
-        ctx.progress(`Reading image ${i + 1} of ${files.length}…`);
-        const bmp = f._bmp || (await R.loadBitmap(f.file)), m = Math.max(bmp.width, bmp.height);
-        const c = R.bitmapToCanvas(bmp, Math.min(3500 / m, Math.max(1, 1800 / m)), true); // small screenshots read better enlarged
-        const { data } = await worker.recognize(c);
-        c.width = 0;
-        const flat = (s) => s.replace(/\s*\n\s*/g, " ").trim();
-        let paras = (data.paragraphs || []).map((p) => flat(p.text || "")).filter(Boolean);
-        if (!paras.length && (data.text || "").trim()) paras = data.text.split(/\n\s*\n/).map(flat).filter(Boolean);
-        if (blocks.length) blocks.push(null); // each image starts a new page
-        blocks.push(...paras); found += paras.length;
+        const pre = files.length > 1 ? `Image ${i + 1} of ${files.length} · ` : "";
+        ctx.progress(`${pre}Straightening the page…`);
+        const bmp = f._bmp || (await R.loadBitmap(f.file));
+        const P = await OcrDocx.prepare(bmp);
+        ctx.progress(`${pre}Reading the text…`);
+        const { data } = await worker.recognize(P.clean, {}, { blocks: true, text: false, hocr: false, tsv: false });
+        ctx.progress(`${pre}Rebuilding the layout…`);
+        let psm = "3";
+        const ocrCell = async (rect) => {
+          if (psm !== "6") { await worker.setParameters({ tessedit_pageseg_mode: "6" }); psm = "6"; }
+          const { data: d } = await worker.recognize(P.clean, { rectangle: rect }, { blocks: true, text: false, hocr: false, tsv: false });
+          return (d.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
+        };
+        let pg = await OcrDocx.analyse(data, P, rtl, ocrCell);
+        if (psm !== "3") await worker.setParameters({ tessedit_pageseg_mode: "3" });
+        if (pg.empty) { // no text at all: keep the picture itself
+          blank++;
+          const c = R.bitmapToCanvas(bmp, Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), true);
+          pg = { items: [{ type: "img", canvas: c, wPt: 515, ratio: c.height / c.width, align: "center", after: 0 }], page: { mL: 40, mR: 40, mT: 40, mB: 40 } };
+        }
+        for (const it of pg.items) { if (it.type === "p" && it.runs.length) found++; if (it.type === "img") pictures++; if (it.type === "table") tables++; }
+        pages.push(pg);
+        P.page.width = P.clean.width = 0;
       }
     } finally {
       await worker.terminate();
     }
-    if (!found) throw new T.UserError("No text was found. Check that the language is right and that the photo is sharp and well lit.");
-    ctx.note(`Read ${files.length} image${files.length === 1 ? "" : "s"} into ${found} paragraph${found === 1 ? "" : "s"}. Check the text: recognition can misread blurry or handwritten parts.`);
-    return makeDocx(blocks, rtl, BIDI_LANG[main]);
+    if (!found && !tables && blank < files.length) throw new T.UserError("No text was found. Check that the language is right and that the photo is sharp and well lit.");
+    const bits = [`${found} paragraph${found === 1 ? "" : "s"}`];
+    if (tables) bits.push(`${tables} table${tables === 1 ? "" : "s"}`);
+    if (pictures - blank > 0) bits.push(`${pictures - blank} picture${pictures - blank === 1 ? "" : "s"}`);
+    ctx.note((blank === files.length ? "No text was found, so the picture was put into the Word file as it is. " : `Read ${files.length} image${files.length === 1 ? "" : "s"} into ${bits.join(", ")}. `)
+      + (blank && blank < files.length ? `${blank} image${blank === 1 ? " had" : "s had"} no text and went in as a picture. ` : "")
+      + "Check the text: recognition can misread blurry or handwritten parts.");
+    return OcrDocx.build(pages, { rtl, bidiLang: BIDI_LANG[main] });
   }
 
   // ---------- Unicode <-> InPage (InPage 2000 and later: each Urdu letter is 0x04 + one byte) ----------
@@ -2993,23 +4123,44 @@ const Tools = (() => {
     ctx.note(`Went from ${fmtMB(before)} to ${fmtMB(after)} (${pct}% smaller).` + (kept ? ` ${kept} image${kept === 1 ? " was" : "s were"} already well compressed and kept as is.` : ""));
     return out;
   }
-  const fmtMB = (b) => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(2) + " MB");
+  const fmtMB = (b) => (!b ? "empty" : b < 1024 ? b + " bytes" : b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(2) + " MB");
 
   // ---------- PDF to Text ----------
+  // PDFs store Urdu/Arabic/Hebrew as glyphs laid out left to right on the page, often in their joined
+  // "presentation" shapes. Put each right-to-left line back in reading order (English words and numbers
+  // inside it keep their own order) and turn the shapes back into normal letters.
+  const STRONG_LTR = /[A-Za-z0-9À-ɏ٠-٩۰-۹]/;
+  function lineText(items) {
+    if (!items.some((it) => it.dir === "rtl")) return items.map((it) => it.str).join("");
+    const v = items.filter((it) => it.transform).sort((a, b) => b.transform[4] - a.transform[4]); // right to left
+    const out = [];
+    for (let k = 0; k < v.length; k++) {
+      if (v[k].dir === "rtl" || !STRONG_LTR.test(v[k].str)) { out.push(v[k].str); continue; }
+      let end = k; // a run of left-to-right items (with the spaces between them) is read left to right
+      for (let m = k + 1; m < v.length && v[m].dir !== "rtl"; m++) if (STRONG_LTR.test(v[m].str)) end = m;
+      out.push(v.slice(k, end + 1).reverse().map((it) => it.str).join(""));
+      k = end;
+    }
+    return out.join("").replace(/[ﭐ-﷿ﹰ-ﻼ]/g, (c) => c.normalize("NFKC"));
+  }
+
   async function pdfToText(bytes, markers, ctx) {
     const pdf = await R.openPdf(bytes), parts = [];
     let chars = 0;
     for (let i = 1; i <= pdf.numPages; i++) {
       ctx.progress(`Reading page ${i} of ${pdf.numPages}…`);
       const { items } = await (await pdf.getPage(i)).getTextContent();
-      let s = "", lastY = null;
+      const lines = [[]];
+      let lastY = null;
       for (const it of items) {
         if (typeof it.str !== "string") continue;
         const y = it.transform ? it.transform[5] : null;
-        if (it.hasEOL === undefined && lastY !== null && y !== null && Math.abs(y - lastY) > 2 && !s.endsWith("\n")) s += "\n";
-        s += it.str + (it.hasEOL ? "\n" : "");
+        if (it.hasEOL === undefined && lastY !== null && y !== null && Math.abs(y - lastY) > 2 && lines[lines.length - 1].length) lines.push([]);
+        lines[lines.length - 1].push(it);
+        if (it.hasEOL) lines.push([]);
         if (y !== null) lastY = y;
       }
+      let s = lines.map(lineText).join("\n");
       s = s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       chars += s.replace(/\s/g, "").length;
       parts.push(markers ? `--- Page ${i} ---\n${s}` : s);
@@ -3586,9 +4737,26 @@ const Tools = (() => {
         return [{ name: "images.pdf", bytes: await T.imagesToPdf(ims, { size: o.size, margin: +o.margin }), mime: MIME.pdf }];
       } },
 
-    { key: "word2pdf", group: "Convert to PDF", name: "Word to PDF", title: "Word to PDF", kind: "word", server: true, multi: true, min: 1, button: "Convert",
-      blurb: "Turn .docx and .doc files into PDFs. Fonts that aren't installed on the server may look slightly different.",
-      run: async (files, o, ctx) => { const out = []; for (const [i, f] of files.entries()) { ctx.progress(`Converting ${i + 1} of ${files.length}…`); out.push({ name: base(f.name) + ".pdf", bytes: await serverCall("convert", f.file), mime: MIME.pdf }); } return out; } },
+    { key: "word2pdf", group: "Convert to PDF", name: "Word to PDF", title: "Word to PDF", kind: "word", multi: true, min: 1, button: "Convert",
+      blurb: "Turn .docx files into PDFs in your browser. Each page is saved as an image, so the text can't be selected or searched.",
+      run: async (files, o, ctx) => {
+        const out = [], srvConvert = SRV_OPS.includes("convert");
+        for (const [i, f] of files.entries()) {
+          const of = files.length > 1 ? ` (file ${i + 1} of ${files.length})` : "";
+          ctx.progress(`Opening ${f.name}…`);
+          if (srvConvert) { out.push({ name: base(f.name) + ".pdf", bytes: await serverCall("convert", f.file), mime: MIME.pdf }); continue; }
+          if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn't a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
+          let r;
+          try { r = await docxToPdf(f.file, (p, n) => ctx.progress(`Drawing page ${p + 1} of ${n}${of}…`)); }
+          catch (e) {
+            if (e instanceof T.UserError || e.constructor.name === "Cancelled") throw e;
+            if (/network/.test(e.message)) throw new T.UserError("Couldn't download the Word converter. Check your internet connection and try again.");
+            throw new T.UserError(`Couldn't read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
+          }
+          out.push({ name: base(f.name) + ".pdf", bytes: r.bytes, mime: MIME.pdf });
+        }
+        return out;
+      } },
 
     { key: "ppt2pdf", group: "Convert to PDF", name: "PowerPoint to PDF", title: "PowerPoint to PDF", kind: "ppt", server: true, multi: true, min: 1, button: "Convert",
       blurb: "Turn .pptx and .ppt slideshows into PDFs. Animations and transitions don't carry over.",
@@ -3634,8 +4802,10 @@ const Tools = (() => {
       run: async ([f], o, ctx) => pdfToImages(f.bytes, base(f.name), "png", +o.dpi, ctx) },
 
     { key: "pdf2word", group: "Convert from PDF", name: "PDF to Word", title: "PDF to Word", kind: "pdf", inspect: false, server: true, button: "Convert",
-      blurb: "Get an editable .docx. Works well on normal text PDFs. Scanned pages (photos of paper) come out as pictures, not text.",
-      run: async ([f]) => [{ name: base(f.name) + ".docx", bytes: await serverCall("to-docx", f.file), mime: MIME.docx }] },
+      blurb: "Get an editable .docx with real headings, paragraphs, lists and tables. Scanned pages (photos of paper) come out as pictures: run OCR PDF first.",
+      opts: [{ id: "mode", type: "radio", label: "Layout", value: "edit", choices: [["edit", "Easy to edit"], ["exact", "Keep the look"]],
+        hint: "Easy to edit rebuilds the text as normal Word paragraphs and tables. Keep the look copies the page layout more closely, but text boxes and columns can be harder to edit." }],
+      run: async ([f], o) => [{ name: base(f.name) + ".docx", bytes: await serverCall("to-docx", f.file, { mode: o.mode }), mime: MIME.docx }] },
 
     { key: "pdf2excel", group: "Convert from PDF", name: "PDF to Excel", title: "PDF to Excel", kind: "pdf", inspect: false, server: true, button: "Convert",
       blurb: "Pull the tables out of a PDF into an .xlsx file, one sheet per table. Only finds real tables.",
@@ -3708,9 +4878,17 @@ const Tools = (() => {
         for (const [i, f] of files.entries()) {
           ctx.progress(`Resizing ${i + 1} of ${files.length}…`);
           const bmp = await R.loadBitmap(f.file);
+          // Start near the right size: save a ~2 MP copy once to learn how many bytes a pixel takes,
+          // instead of trying a 100 MP photo at full size again and again.
+          const area = bmp.width * bmp.height;
           let scale = 1, best = null;
+          if (area > 2e6) {
+            const s0 = Math.sqrt(2e6 / area), probe = await R.toBlob(R.bitmapToCanvas(bmp, s0, true), "image/jpeg", 0.8);
+            scale = Math.min(1, Math.sqrt(max / (probe.size / (area * s0 * s0) * area)) * 1.1);
+          }
           for (let attempt = 0; attempt < 14 && !best; attempt++) {
             const c = R.bitmapToCanvas(bmp, scale, true);
+            ctx.progress(`Resizing ${i + 1} of ${files.length}: trying ${c.width} × ${c.height} px…`);
             let lo = 0.05, hi = 0.95;
             for (let k = 0; k < 7; k++) {
               const mid = (lo + hi) / 2, b = await R.toBlob(c, "image/jpeg", mid);
@@ -3725,12 +4903,13 @@ const Tools = (() => {
       } },
 
     { key: "cropimg", group: "Image tools", name: "Crop image", title: "Crop an image", kind: "image", button: "Crop",
-      blurb: "Pick a shape, zoom in, and slide the frame to choose what to keep.",
-      defaults: { cratio: "orig", czoom: "100", cx: "50", cy: "50" },
+      blurb: "Drag a box over the part of the picture you want to keep. Pick a shape like Square or 16:9 to lock the proportions.",
+      defaults: { cratio: "free" },
       opts: [{ id: "_crop", type: "custom", render: cropImgWidget }],
+      ready: (files, o) => !files.length || !o._ib || !o._iw || Math.round(o._ib.w) < o._iw || Math.round(o._ib.h) < o._ih,
       run: async ([f], o) => {
         const bmp = f._bmp || (await R.loadBitmap(f.file));
-        const r = R.cropRect(bmp.width, bmp.height, o.cratio === "orig" ? 0 : +o.cratio, +o.czoom / 100, +o.cx, +o.cy);
+        const r = o._ib && o._ibFor === f.id ? o._ib : { x: 0, y: 0, w: bmp.width, h: bmp.height };
         const c = document.createElement("canvas"); c.width = Math.round(r.w); c.height = Math.round(r.h);
         c.getContext("2d").drawImage(bmp, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
         const isJpg = f.file.type === "image/jpeg";
@@ -3972,7 +5151,7 @@ window.addEventListener("error", (e) => {
 });
 const T = PDFTools, R = Render;
 const $ = (id) => document.getElementById(id);
-const fmtSize = (b) => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1) + " MB");
+const fmtSize = (b) => (!b ? "empty" : b < 1024 ? b + " bytes" : b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB");
 const baseName = (n) => n.replace(/\.[^.]+$/, "");
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
@@ -4472,7 +5651,7 @@ function select(key) {
   renderFiles(); renderOpts(); refresh(); renderHelp(t);
 }
 // The lock line under the drop zone, and what happens without internet.
-const NEEDS_NET = new Set(["ocr", "jpg2word", "scan", "heic2jpg"]); // these fetch extra parts the first time they're used
+const NEEDS_NET = new Set(["ocr", "jpg2word", "scan", "heic2jpg", "word2pdf"]); // these fetch extra parts the first time they're used
 function setLock(t) {
   if (!t) return;
   const local = !(t.chat || t.ai || t.server), off = !navigator.onLine, net = !local || NEEDS_NET.has(t.key);
@@ -4564,7 +5743,14 @@ async function addFiles(list) {
     try {
       if (t.kind === "pdf" && t.inspect !== false) {
         entry.bytes = new Uint8Array(await f.arrayBuffer());
-        entry.pages = await T.pageCount(entry.bytes);
+        try { entry.pages = await T.pageCount(entry.bytes); }
+        catch (err) {
+          // "Restricted" PDFs open without a password but block editing or copying: lift that here, in the browser.
+          const open = /password|encrypt/i.test(err.message) ? await unlockRestricted(entry.bytes) : null;
+          if (!open) throw err;
+          entry.bytes = open; entry.unlocked = true;
+          entry.pages = await T.pageCount(entry.bytes);
+        }
       } else if (t.kind === "image") {
         entry._bmp = await R.loadBitmap(f);
       }
@@ -4584,7 +5770,21 @@ async function addFiles(list) {
   renderOpts();
 }
 function metaText(f) {
-  return f.url ? f.url : f.problem ? f.problem : f.loading ? "Reading…" : (f.pages ? `${f.pages} page${f.pages === 1 ? "" : "s"} · ` : "") + fmtSize(f.size);
+  return f.url ? f.url : f.problem ? f.problem : f.loading ? "Reading…" : (f.pages ? `${f.pages} page${f.pages === 1 ? "" : "s"} · ` : "") + fmtSize(f.size) + (f.unlocked ? " · editing restrictions removed" : "");
+}
+// PDFs with an owner password only (no password to open, but editing or copying blocked) are decrypted with
+// a pdf-lib build that supports encryption. It loads only when such a file is added. Returns null when the
+// file really needs a password to open.
+let unlockLib = null;
+function unlockRestricted(bytes) {
+  unlockLib = unlockLib || (() => {
+    const keep = window.PDFLib; // the second library also calls itself PDFLib: keep ours as the global
+    return loadScript("lib/pdf-lib-unlock.min.js?v=" + "2294a0bb87") /* split so sw.js doesn't pre-cache it for everyone */.then(() => { const L = window.PDFLib; window.PDFLib = keep; return L; },
+      (e) => { unlockLib = null; throw e; });
+  })();
+  return unlockLib.then(async (L) => {
+    try { return new Uint8Array(await (await L.PDFDocument.load(bytes, { password: "" })).save()); } catch { return null; }
+  }, () => null);
 }
 const rowOf = (entry) => $("files").querySelector(`li[data-id="${entry.id}"]`);
 let thumbQ = Promise.resolve();
@@ -4998,6 +6198,7 @@ function renderOpts() {
 // ---------- running ----------
 // What is still missing, in each tool's own words (shown under a disabled button).
 const WHY = {
+  cropimg: () => "Drag a corner or side of the box inward, or pick a shape.",
   crop: (f, o) => o.mode === "resize" ? "" : "Drag the edges of the box to choose what to keep, or press “Fit to content”.",
   rotate: (f) => f.length > 1 ? "Press “All left” or “All right” to turn every file." : "Click a page to turn it, or press “All left” or “All right”.",
   remove: () => "Click the pages you want to remove, or type their numbers.",
@@ -5036,12 +6237,118 @@ function resultRow(label, url, filename, btnText) {
   const a = document.createElement("a"); a.className = "dl"; a.href = url; a.download = filename; a.textContent = btnText || "Download";
   li.append(n, a); return li;
 }
-function showProgress(text) {
-  $("progress-text").textContent = text;
-  const m = /(\d+)\s*(?:of|\/)\s*(\d+)/.exec(text), meter = $("meter");
-  if (m && +m[2] > 0) { meter.classList.add("det"); meter.firstElementChild.style.width = Math.round(((+m[1] - 1) / +m[2]) * 100) + "%"; }
-  else { meter.classList.remove("det"); meter.firstElementChild.style.width = ""; }
-}
+// Progress: one real percentage for the whole job. Tool messages like "File 2 of 3 · page 4 of 10" are read as a
+// position; between messages the bar keeps moving towards the end of the current step at the pace earlier steps
+// took, so it never sits still and never goes backwards. Server tools add real upload and download progress.
+const Prog = (() => {
+  const S = { on: false, shown: 0, base: 0, goal: 0, tau: 2, since: 0, t0: 0, raf: 0, seg: [0, 0.97], key: "", stepAt: 0, stepTimes: [], eta: null, xhr: null, lastText: "" };
+  const now = () => performance.now();
+  // exp: settles in a few tau (measured steps). hyp: half way at tau, then keeps slowing but never stops (unknown waits)
+  const target = (t) => {
+    const x = ((t - S.since) / 1000) / Math.max(0.2, S.tau);
+    return S.base + (S.goal - S.base) * (S.hyp ? x / (x + 1) : 1 - Math.exp(-x));
+  };
+  // move towards [base, goal]; measured = real progress we can time (pages, bytes), else an estimate
+  function aim(base, goal, tau, measured = true) {
+    const cur = Math.max(S.shown, target(now()));
+    S.base = Math.max(base, cur); S.goal = Math.max(goal, S.base); S.tau = tau; S.since = now();
+    S.hyp = !measured; S.measured = measured;
+    if (!measured) { S.eta = null; S.etaShown = null; $("peta").textContent = ""; }
+  }
+  const fmtTime = (sec) => sec < 4 ? "Almost done" : sec < 60 ? `About ${Math.ceil(sec / 5) * 5} s left` : `About ${Math.round(sec / 60)} min left`;
+  function frame() {
+    if (!S.on) return;
+    const t = now(), want = Math.min(0.999, Math.max(S.shown, target(t)));
+    S.shown += Math.max(0, want - S.shown) * 0.18;
+    const pct = Math.min(100, Math.floor(S.shown * 100));
+    $("meter").firstElementChild.style.width = (S.shown * 100).toFixed(2) + "%";
+    if ($("ppct").textContent !== String(pct)) { $("ppct").textContent = pct; $("meter").setAttribute("aria-valuenow", pct); }
+    const el = (t - S.t0) / 1000;
+    if (S.measured && el > 3 && S.shown > 0.04 && S.shown < 0.995) {
+      const left = el * (1 - S.shown) / S.shown;
+      S.eta = S.eta == null ? left : S.eta * 0.9 + left * 0.1;
+      // a countdown only counts down: a higher figure is shown only if the estimate really doubled
+      if (S.etaShown == null || S.eta < S.etaShown || S.eta > S.etaShown * 2 + 5) S.etaShown = S.eta;
+      $("peta").textContent = fmtTime(S.etaShown);
+    } else if (S.shown >= 0.995) $("peta").textContent = "";
+    S.raf = requestAnimationFrame(frame);
+  }
+  function steps(which) {
+    const order = ["up", "work", "down"], at = order.indexOf(which);
+    $("psteps").querySelectorAll("li").forEach((li, i) => { li.className = i < at ? "done" : i === at ? "now" : ""; });
+  }
+  return {
+    start(title, list, server) {
+      cancelAnimationFrame(S.raf);
+      Object.assign(S, { on: true, shown: 0, base: 0, goal: 0.06, tau: 1.5, since: now(), t0: now(), seg: [0, 0.97], key: "", stepAt: now(), stepTimes: [], eta: null, etaShown: null, off: null, measured: false, hyp: false, xhr: null, lastText: "" });
+      $("ot").textContent = title;
+      const size = list.reduce((n, f) => n + (f.size || 0), 0);
+      S.sizeMB = size / 1048576;
+      $("pfile").textContent = !list.length ? "" : list.length === 1 ? `${list[0].name}${size ? " · " + fmtSize(size) : ""}`
+        : `${list.length} files${size ? " · " + fmtSize(size) : ""}`;
+      $("ppct").textContent = "0"; $("peta").textContent = ""; $("meter").firstElementChild.style.width = "0%";
+      $("psteps").hidden = !server; if (server) steps("up");
+      S.raf = requestAnimationFrame(frame);
+    },
+    // a tool message: "Rendering page 3 of 12…", "File 2 of 3 · Compressing page 4 of 10…"
+    text(msg) {
+      $("progress-text").textContent = msg;
+      if (!S.on) return;
+      const parts = [...msg.matchAll(/(\d+)\s*(?:of|\/)\s*(\d+)/g)].map((m) => [+m[1], +m[2]]).filter(([n, m]) => m > 0 && n >= 1 && n <= m);
+      if (!parts.length) { if (!S.hyp) aim(S.shown, S.seg[0] + (S.seg[1] - S.seg[0]) * (S.off == null ? 0.5 : 0.95), 1.5 + S.sizeMB * 0.8, false); return; }
+      let a = 0, w = 1;
+      for (const [n, m] of parts) { a += w * (n - 1) / m; w /= m; }
+      // counting starts from wherever the "Starting…" creep had got to, so the bar never waits for the count to catch up
+      if (S.off == null) S.off = Math.min(0.3, Math.max(S.shown, target(now())));
+      const span = 0.97 - S.off, lo = S.off + a * span, hi = S.off + (a + w) * span, key = parts.map((p) => p.join("/")).join(",");
+      if (key !== S.key) { // a new step started: remember how long the last one took
+        if (S.key) S.stepTimes.push((now() - S.stepAt) / 1000);
+        S.key = key; S.stepAt = now();
+      }
+      const recent = S.stepTimes.slice(-5), per = recent.length ? recent.reduce((x, y) => x + y, 0) / recent.length : 1.2;
+      S.seg = [lo, hi];
+      aim(lo, lo + (hi - lo) * 0.95, Math.max(0.3, per / 1.6));
+    },
+    // server calls: upload, work on the server, download, inside the current step
+    upload(loaded, total) {
+      if (!S.on) return;
+      const [a, b] = S.seg, size = total / 1048576, up = (b - a) * Math.min(0.5, Math.max(0.12, size / (size + 4)));
+      S.upEnd = a + up; S.downStart = b - (b - a) * 0.08; S.size = size;
+      const f = total ? loaded / total : 0;
+      aim(a + up * f, a + up * f, 0.3); steps("up");
+      $("progress-text").textContent = `Uploading · ${fmtSize(loaded)} of ${fmtSize(total)}`;
+    },
+    working(label) {
+      if (!S.on) return;
+      const a = S.upEnd ?? S.seg[0], b = S.downStart ?? S.seg[1];
+      aim(a, a + (b - a) * 0.97, 2.5 + 5 * (S.size || 0.3), false); steps("work");
+      $("progress-text").textContent = label || "Converting on the server…";
+    },
+    download(loaded, total) {
+      if (!S.on) return;
+      const a = S.downStart ?? S.seg[0], b = S.seg[1], f = total ? loaded / total : 0.5;
+      aim(a + (b - a) * f, a + (b - a) * f, 0.2); steps("down");
+      $("progress-text").textContent = total ? `Downloading · ${fmtSize(loaded)} of ${fmtSize(total)}` : "Downloading…";
+    },
+    serverDone() { if (S.on) { S.upEnd = S.downStart = undefined; } },
+    set xhr(x) { S.xhr = x; },
+    get on() { return S.on; },
+    abort() { if (S.xhr) { try { S.xhr.abort(); } catch {} S.xhr = null; } },
+    // run the bar to 100% before the done screen appears
+    finish() {
+      return new Promise((res) => {
+        if (!S.on) return res();
+        S.base = S.goal = 1; S.tau = 0.1; S.since = now();
+        $("psteps").querySelectorAll("li").forEach((li) => (li.className = "done"));
+        $("peta").textContent = "";
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(res, reduce ? 0 : 380);
+      });
+    },
+    stop() { S.on = false; cancelAnimationFrame(S.raf); this.abort(); },
+  };
+})();
+function showProgress(text) { Prog.text(text); }
 
 function uniqueNames(list) {
   const used = new Set();
@@ -5052,13 +6359,14 @@ function uniqueNames(list) {
     used.add(name.toLowerCase()); r.name = name;
   }
 }
-let runId = 0, downloaded = false;
+let runId = 0, downloaded = false, SRV_OPS = [];
 class Cancelled extends Error {}
 $("run").onclick = async () => {
   const t = TOOLS[current], job = ++runId, live = () => job === runId;
   clearResults(); noteText = ""; setMsg(""); downloaded = false;
   $("run").disabled = true; saveOpts(t);
-  $("ot").textContent = $("run").textContent + "…"; showProgress("Starting…");
+  Prog.start($("run").textContent + "…", t.textOnly ? [] : files, !!(t.server || t.ai));
+  showProgress("Starting…");
   $("overlay").classList.remove("hidden"); $("cancel").focus();
   // Cancel works between steps: the next progress update stops the job, and a late result is thrown away.
   const ctx = { progress: (x) => { if (!live()) throw new Cancelled(); showProgress(x); }, note: (x) => { if (live()) noteText = x; } };
@@ -5078,7 +6386,7 @@ $("run").onclick = async () => {
       ul.appendChild(fileRow(r, b, url));
     }
     if (dl.length > 1) {
-      showProgress("Zipping the files…");
+      Prog.text("Zipping the files…");
       await needZip(); const zip = new JSZip();
       dl.forEach((r) => zip.file(r.name, blobOf(r)));
       const zb = await zip.generateAsync({ type: "blob" });
@@ -5099,6 +6407,8 @@ $("run").onclick = async () => {
     }
     if (dl.length === 1 && !t.textOnly) nextSteps(t, dl[0], blobOf);
     if (dl.length === 1 && files.length === 1 && COMPARE[t.key]) showCompare(files[0], blobOf(dl[0]), COMPARE[t.key] === "pdf", job);
+    await Prog.finish();
+    if (!live()) return;
     $("doneTitle").textContent = t.textOnly ? "Your text is ready" : dl.length > 1 ? "Your files are ready" : dl.length === 1 ? "Your file is ready" : "Done";
     $("doneSum").textContent = noteText || (dl.length > 1 ? `${dl.length} files are ready to download.` : "");
     showingDone = true; stage();
@@ -5117,18 +6427,20 @@ $("run").onclick = async () => {
     }
     if (!(err instanceof T.UserError)) console.error(err);
   } finally {
-    if (live()) { $("overlay").classList.add("hidden"); refresh(); }
+    if (live()) { Prog.stop(); $("overlay").classList.add("hidden"); refresh(); }
   }
 };
 function cancelRun() {
   if ($("overlay").classList.contains("hidden")) return;
-  runId++; $("overlay").classList.add("hidden");
+  runId++; Prog.stop(); $("overlay").classList.add("hidden");
   showingDone = false; stage(); setMsg("Cancelled. Your files are still here."); refresh(); $("run").focus();
 }
 $("cancel").onclick = cancelRun;
 $("overlay").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); cancelRun(); } });
 $("results").addEventListener("click", (e) => { if (e.target.closest("a.dl")) downloaded = true; });
 // one finished file: preview, size, page count, rename
+// the phone's share sheet (WhatsApp, email, Files…), offered only on touch screens that can share files
+const canShareFiles = () => { try { return matchMedia("(pointer:coarse)").matches && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } };
 function fileRow(r, b, url) {
   const li = document.createElement("li"); li.className = "result rfile";
   const th = document.createElement("span"); th.className = "rthumb"; th.setAttribute("aria-hidden", "true");
@@ -5156,6 +6468,15 @@ function fileRow(r, b, url) {
     n.replaceWith(inp); rn.hidden = true; inp.focus(); inp.select();
   };
   const acts = document.createElement("span"); acts.className = "racts"; acts.append(rn, a);
+  if (canShareFiles()) {
+    const sh = document.createElement("button"); sh.type = "button"; sh.className = "small"; sh.textContent = "Share"; sh.setAttribute("aria-label", "Share " + r.name);
+    sh.onclick = async () => { // built synchronously so the tap still counts as the user's action
+      const f = new File([b], a.download, { type: b.type || "application/octet-stream" });
+      try { if (!navigator.canShare({ files: [f] })) throw new Error("type"); await navigator.share({ files: [f] }); downloaded = true; }
+      catch (e) { if (e && e.name === "AbortError") return; setMsg("This browser can't share that file. Use Download instead.", true); }
+    };
+    acts.insertBefore(sh, a);
+  }
   if (/^image\//.test(b.type) && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
     const cp = document.createElement("button"); cp.type = "button"; cp.className = "small"; cp.textContent = "Copy"; cp.setAttribute("aria-label", "Copy " + r.name + " to the clipboard");
     const png = async () => { if (b.type === "image/png") return b;
@@ -5248,6 +6569,7 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
 // ---------- start ----------
 (async () => {
   const srv = await detectServer();
+  SRV_OPS = srv ? srv.ops : [];
   LIST = Tools.list.filter((t) => !t.server || (srv && srv.ops.includes(SERVER_OP[t.key])));
   TOOLS = Object.fromEntries(LIST.map((t) => [t.key, t]));
   Tools.setAvailable(LIST.map((t) => t.key));
