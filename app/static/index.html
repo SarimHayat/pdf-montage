@@ -14,7 +14,13 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
 <meta property="og:type" content="website">
 <meta property="og:title" content="PDF Montage: merge, split, compress and convert">
 <meta property="og:description" content="Free PDF and document tools. Most run in your browser, so your files are never uploaded.">
-<meta name="twitter:card" content="summary">
+<meta name="google-site-verification" content="bfH2txpKguptOwX_HH8z9rAzXhqNjY3yHD4CxFgXk8g">
+<meta property="og:site_name" content="PDF Montage">
+<meta property="og:image" content="https://pdf-montage.pdfmontage.workers.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF Montage: PDF tools that work on your device">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -63,6 +69,12 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   nav.main a { text-decoration:none; font-weight:600; font-size:.9rem; padding:12px 14px; border-radius:8px; color:var(--muted); }
   nav.main a:hover { color:var(--ink); background:var(--accent-soft); }
   .icon-btn { width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); display:grid; place-items:center; font-size:18px; }
+  /* Theme toggle: moon in dark mode, sun in light mode, the two swap with a turn. */
+  .theme-btn > svg { grid-area:1/1; transition:transform .45s cubic-bezier(.2,.8,.2,1.2), opacity .25s ease; }
+  .theme-btn .th-sun { color:#E08300; opacity:0; transform:rotate(-90deg) scale(.4); }
+  :root:not([data-theme="dark"]) .theme-btn .th-sun { opacity:1; transform:none; }
+  :root:not([data-theme="dark"]) .theme-btn .th-moon { opacity:0; transform:rotate(90deg) scale(.4); }
+  @media (prefers-reduced-motion:reduce) { .theme-btn > svg { transition:opacity .15s; } }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:10px; background:var(--accent); color:var(--accent-ink); font-weight:700; padding:12px 22px; text-decoration:none; transition:filter .12s, transform .12s; }
   .btn:hover { filter:brightness(1.06); transform:translateY(-1px); } .btn:active { transform:translateY(1px); }
   .btn.ghost { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
@@ -530,6 +542,18 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .pvbody { min-height:200px; display:grid; place-items:center; }
   .pvc { display:block; max-width:100%; height:auto; background:#fff; border-radius:4px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
   /* questions under each tool */
+  .tguide { max-width:760px; margin:44px auto 0; }
+  .tguide h2 { font-size:1.3rem; margin-bottom:10px; }
+  .tg-intro { color:var(--muted); max-width:66ch; margin:0 0 18px; }
+  .tg-steps { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:tg; }
+  .tg-steps li { counter-increment:tg; position:relative; padding:14px 18px 14px 58px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--muted); }
+  .tg-steps li::before { content:counter(tg); position:absolute; left:16px; top:13px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; font-size:.9rem; }
+  .tg-steps b { color:var(--ink); }
+  .tg-rel { margin-top:22px; }
+  .tg-rel h3 { font-size:1rem; margin:0 0 10px; }
+  .tg-rel ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
+  .tg-rel a { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--panel); text-decoration:none; font-weight:600; }
+  .tg-rel a:hover { border-color:var(--accent); color:var(--accent); }
   .tfaq { max-width:760px; margin:44px auto 0; }
   .tfaq h2 { font-size:1.3rem; margin-bottom:14px; }
   @media (prefers-reduced-motion:reduce) { .scene { height:auto; } .pin { position:static; height:auto; padding:80px 0; } #wipe { display:none; } }
@@ -543,17 +567,13 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .proof ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
   .proof strong { display:block; margin-bottom:6px; font-family:var(--display); font-weight:800; font-size:clamp(1.35rem,2.3vw,1.75rem); line-height:1.1; letter-spacing:-.02em; }
   .proof span { color:var(--muted); font-size:1rem; }
-  .problem, .faq, .cta { padding:72px 0; }
+  .problem, .faq { padding:72px 0; }
   .problem { border-bottom:1px solid var(--line); }
   .faq details, .tfaq details { border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:12px; max-width:760px; }
   .faq summary, .tfaq summary { font-weight:700; cursor:pointer; padding:16px 20px; }
   .faq details p, .tfaq details p { color:var(--muted); margin:-6px 20px 16px; max-width:62ch; }
   @media (max-width:640px) { .legal a { display:inline-flex; align-items:center; min-height:44px; } .cropmm summary { padding:10px 0; } }
-  .cta { text-align:center; background:var(--bg2); border-top:1px solid var(--line); }
-  .cta h2 { font-size:clamp(1.8rem,3.6vw,2.5rem); margin-bottom:8px; }
-  .cta p { color:var(--muted); }
-  .cta .hero-actions { justify-content:center; margin-top:24px; }
-  @media (max-width:640px) { .proof ul { grid-template-columns:1fr; } .problem, .faq, .cta { padding:48px 0; } }
+  @media (max-width:640px) { .proof ul { grid-template-columns:1fr; } .problem, .faq { padding:48px 0; } }
 
   /* hero: one centred column over the shader */
   .hero .wrap { grid-template-columns:1fr; justify-items:center; text-align:center; }
@@ -668,7 +688,8 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .nointro .qcard { animation-delay:calc(var(--q) * 70ms + 380ms); }
   @keyframes qpop { from { opacity:0; transform:translateY(26px) scale(.92); } }
   .qin { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:10px 20px 10px 11px; border-radius:10px; white-space:nowrap;
-    background:rgba(20,26,39,.62); border:1px solid rgba(255,255,255,.13); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); overflow:hidden;
+    /* no backdrop blur: over the moving hero it was re-blurred every frame, which dropped frames on laptop graphics */
+    background:rgba(20,26,39,.74); border:1px solid rgba(255,255,255,.13); overflow:hidden;
     transition:transform .3s cubic-bezier(.2,.7,.2,1), background .25s, box-shadow .3s; }
   .qin::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none; opacity:0; transition:opacity .3s;
     background:linear-gradient(135deg,#FFA24A,#FF5A54 45%,rgba(255,90,84,0) 85%);
@@ -732,9 +753,9 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   header.top { color:var(--ink); transition:background-color .25s, border-color .25s; }
   html:not(.in-tool) #home > .hero:first-child { margin-top:-65px; padding-top:121px; min-height:100svh; }
   @media (max-width:640px) { html:not(.in-tool) #home > .hero:first-child { padding-top:101px; } }
-  html.over-hero header.top:not(:has(.dd.open, .hsearch[data-open], .mnav:not(.hidden))) { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; border-bottom-color:transparent;
+  html.over-hero header.top:not(:has(.dd.open, .hsearch[data-open], #menu[aria-expanded="true"])) { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; border-bottom-color:transparent;
     --ink:#EAF0FA; --muted:#BAC5D7; --line:rgba(255,255,255,.18); --panel:rgba(255,255,255,.06); --field:rgba(255,255,255,.08); --accent-soft:rgba(255,90,84,.2); }
-  html.over-hero header.top:has(.dd.open, .hsearch[data-open], .mnav:not(.hidden)) { background:var(--bg2); }
+  html.over-hero header.top:has(.dd.open, .hsearch[data-open], #menu[aria-expanded="true"]) { background:var(--bg2); }
   /* four quick tools and a way to all of them */
   .qall .qin { background:transparent; border-color:rgba(255,255,255,.24); }
   .qall .qarr { display:inline; opacity:1; transform:none; color:#EAF0FA; }
@@ -815,9 +836,9 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   /* before and after fits the screen */
   .cmpstage { width:min(100%, calc((100vh - 230px) * var(--ar, .75))); margin-inline:auto; }
   @media (min-width:980px) {
-    #s-done:has(> #cmpv:not([hidden])) { max-width:1120px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px); grid-template-rows:repeat(7, auto) 1fr; column-gap:36px; }
-    #s-done:has(> #cmpv:not([hidden])) > * { grid-column:1; }
-    #s-done:has(> #cmpv:not([hidden])) > #cmpv { grid-column:2; grid-row:1 / -1; margin:0; max-width:none; align-self:start; }
+    #s-done.cmp-on { max-width:1120px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px); grid-template-rows:repeat(7, auto) 1fr; column-gap:36px; }
+    #s-done.cmp-on > * { grid-column:1; }
+    #s-done.cmp-on > #cmpv { grid-column:2; grid-row:1 / -1; margin:0; max-width:none; align-self:start; }
   }
 </style>
 </head>
@@ -896,7 +917,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
       </div>
       <button class="icon-btn install-btn" id="install" type="button" hidden aria-label="Install app" title="Install PDF Montage as an app"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7.5v5M9.5 10h5"/></svg><span class="inst-tip" id="insttip" aria-hidden="true" hidden>Install as an app</span></button>
       <button class="icon-btn fx-btn" id="fx" aria-label="Pause animations" aria-pressed="false" title="Pause animations"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span class="fx-t" aria-hidden="true">Motion</span></button>
-      <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+      <button class="icon-btn theme-btn" id="theme" aria-label="Switch to light mode" title="Switch to light mode"><svg class="i th-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="i th-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
       <button class="icon-btn menu-btn" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
@@ -1011,13 +1032,6 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
       <details><summary>Can I install it as an app?</summary><p>Yes. On Android or a computer, press “Install app” at the top of the page, or choose Install in your browser’s menu. On iPhone or iPad, open this site in Safari, tap the Share button, then “Add to Home Screen”. The app opens in its own window, and the tools that run on your device keep working without internet. On Android you can also share a PDF or photo from WhatsApp or your files straight to PDF Montage.</p></details>
     </div>
   </section>
-
-  <section class="cta" id="start">
-    <div class="wrap"><h2>Pick a tool and get it done</h2>
-      <p>No account, no watermark.</p>
-      <div class="hero-actions"><a class="btn lg" href="#merge">Merge PDF</a><a class="btn ghost lg" href="#tools">See all tools</a></div>
-    </div>
-  </section>
 </main>
 
 <div id="tool" class="toolview hidden">
@@ -1066,6 +1080,8 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
     <!-- Outside the stages so it also shows on the drop screen (e.g. "that isn't a PDF"). -->
     <div id="msg" role="status" aria-live="polite"></div>
     <p class="note" id="foot"></p>
+    <!-- Filled from guides.json: by the Worker for the tool at this address (so search engines read it), and by renderGuide() when you switch tools. -->
+    <section class="tguide" id="tguide" aria-labelledby="tguideh" hidden></section>
     <section class="tfaq" aria-labelledby="tfaqh"><h2 id="tfaqh">Questions about this tool</h2><div id="tfaqlist"></div></section>
   </div>
 </div>
@@ -1131,9 +1147,18 @@ const needPdfJs = () => window.pdfjsLib ? Promise.resolve() : loadScript("lib/pd
   // Over http(s) pdf.js gets a real worker; from file:// the worker code is already on the page.
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.js?v=feabdf3097", document.baseURI).href;
 });
+// A pdf-lib build that can encrypt and decrypt PDFs (Protect, Unlock, Repair, restricted PDFs). Loads on first
+// use only. It also calls itself PDFLib, so the page's own pdf-lib is put back as the global afterwards.
+let cantooLib = null;
+const needCantoo = () => cantooLib || (cantooLib = (() => {
+  const keep = window.PDFLib;
+  return loadScript("lib/pdf-lib-unlock.min.js?v=" + "2294a0bb87") /* split so sw.js doesn't pre-cache it for everyone */
+    .then(() => { const L = window.PDFLib; window.PDFLib = keep; return L; }, (e) => { cantooLib = null; throw e; });
+})());
 // Word (.docx) to PDF in the browser: docx-preview lays the document out in a hidden frame,
-// we cut it into pages, and html2canvas photographs each page.
-async function docxToPdf(blob, onProgress) {
+// we cut it into pages, and html2canvas photographs each page. With onPage, each page's picture is handed
+// over instead (Word to JPG) and no PDF is made.
+async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
   await needZip();
   await loadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js");
   await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
@@ -1198,17 +1223,18 @@ async function docxToPdf(blob, onProgress) {
       }
       sec.remove();
     }
-    const pdf = await PDFLib.PDFDocument.create();
+    const pdf = onPage ? null : await PDFLib.PDFDocument.create();
     for (const [i, pg] of pages.entries()) {
       onProgress && onProgress(i, pages.length);
       const r = pg.getBoundingClientRect();
-      const c = await html2canvas(pg, { scale: 2, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: d.documentElement.scrollWidth, windowHeight: d.documentElement.scrollHeight });
+      const c = await html2canvas(pg, { scale, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: d.documentElement.scrollWidth, windowHeight: d.documentElement.scrollHeight });
+      if (onPage) { await onPage(c, i, pages.length); c.width = 0; continue; }
       const jpg = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
       const img = await pdf.embedJpg(await jpg.arrayBuffer());
       const p = pdf.addPage([r.width * 0.75, r.height * 0.75]);
       p.drawImage(img, { x: 0, y: 0, width: r.width * 0.75, height: r.height * 0.75 });
     }
-    return { bytes: await pdf.save(), pages: pages.length };
+    return { bytes: pdf ? await pdf.save() : null, pages: pages.length };
   } finally { fr.remove(); }
 }
 </script>
@@ -1810,7 +1836,131 @@ const Tools = (() => {
     return out;
   }
 
-  const pagesOpt = (label, hint, extra = {}) => ({ id: "pages", type: "text", label, placeholder: "1-3, 5, 8-10", hint, ...extra });
+  // ---------- PDF to PowerPoint: each page as a picture on its own slide (like the server did) ----------
+  async function pdfToPptx(bytes, ctx) {
+    const pdf = await R.openPdf(bytes), n = pdf.numPages;
+    const vp = (await pdf.getPage(1)).getViewport({ scale: 1 });
+    // Slides are 1 to 56 inches a side (72 to 4032 pt); 1 pt = 12700 EMU. Bigger pages shrink to fit.
+    const fit = Math.min(1, 4032 / Math.max(vp.width, vp.height, 1));
+    const cx = Math.max(914400, Math.round(vp.width * fit * 12700)), cy = Math.max(914400, Math.round(vp.height * fit * 12700));
+    await needZip(); const zip = new JSZip();
+    const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+    const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+    const rels = (list) => X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map(([id, type, target]) => `<Relationship Id="${id}" Type="${REL}${type}" Target="${target}"/>`).join("") + "</Relationships>";
+    const tree = (inner = "") => '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' + inner + "</p:spTree>";
+    const solid = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+    const clr = (n, v) => `<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+    const font = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+    zip.file("ppt/theme/theme1.xml", X + `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>${clr("dk2", "44546A")}${clr("lt2", "E7E6E6")}${clr("accent1", "4472C4")}${clr("accent2", "ED7D31")}${clr("accent3", "A5A5A5")}${clr("accent4", "FFC000")}${clr("accent5", "5B9BD5")}${clr("accent6", "70AD47")}${clr("hlink", "0563C1")}${clr("folHlink", "954F72")}</a:clrScheme><a:fontScheme name="Office"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst>${solid.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${solid}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${"<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${solid.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`);
+    zip.file("ppt/slideMasters/slideMaster1.xml", X + `<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>${tree()}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>`);
+    zip.file("ppt/slideMasters/_rels/slideMaster1.xml.rels", rels([["rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"], ["rId2", "theme", "../theme/theme1.xml"]]));
+    zip.file("ppt/slideLayouts/slideLayout1.xml", X + `<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank">${tree()}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`);
+    zip.file("ppt/slideLayouts/_rels/slideLayout1.xml.rels", rels([["rId1", "slideMaster", "../slideMasters/slideMaster1.xml"]]));
+    const ids = [];
+    for (let i = 1; i <= n; i++) {
+      ctx.progress(`Making slide ${i} of ${n}…`);
+      const page = await pdf.getPage(i), v = page.getViewport({ scale: 1 });
+      // Twice the page size, but never more than 4000 px a side.
+      const { canvas } = await R.renderPage(pdf, i, Math.min(2, 4000 / Math.max(v.width, v.height, 1)));
+      zip.file(`ppt/media/image${i}.jpg`, await R.blobBytes(await R.toBlob(canvas, MIME.jpg, 0.88)));
+      canvas.width = 0;
+      // A page shaped differently from page 1 (a landscape page in a portrait document) is fitted inside the
+      // slide and centred, not stretched.
+      const k = Math.min(cx / v.width, cy / v.height), ex = Math.round(v.width * k), ey = Math.round(v.height * k);
+      const pic = `<p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ${i}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round((cx - ex) / 2)}" y="${Math.round((cy - ey) / 2)}"/><a:ext cx="${ex}" cy="${ey}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+      zip.file(`ppt/slides/slide${i}.xml`, X + `<p:sld ${NS}><p:cSld>${tree(pic)}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);
+      zip.file(`ppt/slides/_rels/slide${i}.xml.rels`, rels([["rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"], ["rId2", "image", `../media/image${i}.jpg`]]));
+      ids.push(i);
+    }
+    pdf.destroy();
+    zip.file("ppt/presentation.xml", X + `<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${ids.map((i) => `<p:sldId id="${255 + i}" r:id="rId${i + 2}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${cx}" cy="${cy}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`);
+    zip.file("ppt/_rels/presentation.xml.rels", rels([["rId1", "slideMaster", "slideMasters/slideMaster1.xml"], ["rId2", "theme", "theme/theme1.xml"], ...ids.map((i) => [`rId${i + 2}`, "slide", `slides/slide${i}.xml`])]));
+    zip.file("_rels/.rels", rels([["rId1", "officeDocument", "ppt/presentation.xml"]]));
+    const P = "application/vnd.openxmlformats-officedocument.presentationml.";
+    zip.file("[Content_Types].xml", X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'
+      + `<Override PartName="/ppt/presentation.xml" ContentType="${P}presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${P}slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${P}slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>`
+      + ids.map((i) => `<Override PartName="/ppt/slides/slide${i}.xml" ContentType="${P}slide+xml"/>`).join("") + "</Types>");
+    return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+  }
+
+  // ---------- Protect, Unlock, Repair: the encryption-capable pdf-lib build, in the browser ----------
+  const needsPassword = (e) => /password|encrypt/i.test((e && e.message) || "");
+  async function cantoo() {
+    try { return await needCantoo(); }
+    catch { throw new T.UserError("Couldn't load the PDF tools. Check your internet connection and try again."); }
+  }
+  async function protectPdf(bytes, password) {
+    const L = await cantoo();
+    let doc;
+    try { doc = await L.PDFDocument.load(bytes, { password: "" }); } // "" also opens files that only have editing restrictions
+    catch (e) {
+      if (needsPassword(e)) throw new T.UserError("This PDF already has a password. Remove it with Unlock PDF first, then protect it again.");
+      throw new T.UserError("Couldn't read this PDF. Try Repair PDF first.");
+    }
+    doc.encrypt({ userPassword: password, ownerPassword: password }); // AES-256
+    return new Uint8Array(await doc.save());
+  }
+  async function unlockPdf(bytes, password, ctx) {
+    const L = await cantoo();
+    let probe;
+    try { probe = await L.PDFDocument.load(bytes, { ignoreEncryption: true }); }
+    catch { throw new T.UserError("Couldn't read this PDF. Try Repair PDF first."); }
+    if (!probe.isEncrypted) throw Object.assign(new T.UserError("This PDF has no password or restrictions, so there's nothing to remove."), { info: true });
+    let doc;
+    try { doc = await L.PDFDocument.load(bytes, { password }); }
+    catch (e) {
+      if (!needsPassword(e)) throw new T.UserError("Couldn't read this PDF. Try Repair PDF first.");
+      throw new T.UserError(password ? "That password isn't right. Check it and try again (passwords are case-sensitive)." : "This PDF needs a password to open. Type it in the box above.");
+    }
+    ctx.note(password ? "Password removed." : "Editing restrictions removed.");
+    return new Uint8Array(await doc.save());
+  }
+  // A rebuild can quietly drop parts it couldn't read (the page is still there, but blank). Compare how much
+  // each page draws in the original (as pdf.js reads it) and in the rebuilt file; up to 30 pages are checked.
+  async function sameDrawing(a, b) {
+    for (let i = 1; i <= Math.min(a.numPages, 30); i++) {
+      let na = 0;
+      try { na = (await (await a.getPage(i)).getOperatorList()).fnArray.length; } catch { continue; } // unreadable in the original too
+      const nb = (await (await b.getPage(i)).getOperatorList()).fnArray.length;
+      if (nb < na * 0.9) return false;
+    }
+    return true;
+  }
+  // First tries to rebuild the file's structure, which keeps text and quality. If that fails or loses parts
+  // of pages, pdf.js (which reads very damaged files) redraws each page as a picture.
+  async function repairPdf(bytes, ctx) {
+    const L = await cantoo();
+    ctx.progress("Rebuilding the file…");
+    let viewer = null, rebuilt = null;
+    try { viewer = await R.openPdf(bytes); } catch (e) { if (/password/i.test(e.message)) throw e; }
+    try {
+      const doc = await L.PDFDocument.load(bytes, { password: "", throwOnInvalidObject: false, updateMetadata: false });
+      if (doc.getPageCount() > 0 && (!viewer || doc.getPageCount() >= viewer.numPages)) {
+        const out = new Uint8Array(await doc.save());
+        const check = await R.openPdf(out); // the result must open
+        try { if (check.numPages === doc.getPageCount() && (!viewer || await sameDrawing(viewer, check))) rebuilt = out; }
+        finally { check.destroy(); }
+      }
+    } catch (e) { if (needsPassword(e) && !viewer) throw new T.UserError("This PDF needs a password to open. Remove it with Unlock PDF first."); }
+    if (rebuilt) { if (viewer) viewer.destroy(); ctx.note("Rebuilt the file's structure. Text and images are kept."); return rebuilt; }
+    if (!viewer) throw new T.UserError("Couldn't recover this file. It's too damaged, or it isn't really a PDF.");
+    const n = viewer.numPages, pages = [];
+    let lost = 0;
+    for (let i = 1; i <= n; i++) {
+      ctx.progress(`Recovering page ${i} of ${n}…`);
+      try {
+        const { canvas, w, h } = await R.renderPage(viewer, i, 150 / 72);
+        pages.push({ bytes: await R.blobBytes(await R.toBlob(canvas, MIME.jpg, 0.85)), w, h });
+        canvas.width = 0;
+      } catch { lost++; }
+    }
+    viewer.destroy();
+    if (!pages.length) throw new T.UserError("Couldn't recover any pages from this file.");
+    ctx.note(`Recovered ${pages.length} of ${n} page${n === 1 ? "" : "s"} as pictures${lost ? ` (${lost} couldn't be read)` : ""}. To search or copy the text, run OCR PDF on the result.`);
+    return T.fromRasterPages(pages);
+  }
+
+  const pagesOpt =(label, hint, extra = {}) => ({ id: "pages", type: "text", label, placeholder: "1-3, 5, 8-10", hint, ...extra });
 
   // ---------- custom widgets ----------
   // ---------- page grids: Merge "Edit pages" and the visual Split ----------
@@ -4457,13 +4607,97 @@ const Tools = (() => {
   }
 
   // ---------- Chat with PDF ----------
-  async function plainText(bytes) {
+  async function pageTexts(bytes, ctx) {
     const pdf = await R.openPdf(bytes), parts = [];
     for (let i = 1; i <= pdf.numPages; i++) {
+      if (ctx) ctx.progress(`Reading page ${i} of ${pdf.numPages}…`);
       const { items } = await (await pdf.getPage(i)).getTextContent();
       parts.push(`--- Page ${i} ---\n` + items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join("").replace(/\n{3,}/g, "\n\n").trim());
     }
-    return parts.join("\n\n");
+    pdf.destroy();
+    return parts;
+  }
+  const plainText = async (bytes) => (await pageTexts(bytes)).join("\n\n");
+
+  // ---------- AI Summarizer and Translate PDF without the Python server ----------
+  // The PDF's text is read here and only the text is sent (to Gemini, through the site's server).
+  const useTextAi = (op) => !SRV_OPS.includes(op) && SRV_OPS.includes(op + "-text");
+  async function readForAi(f, ctx) {
+    const bytes = f.bytes || new Uint8Array(await f.file.arrayBuffer());
+    const pages = await pageTexts(bytes, ctx);
+    const chars = pages.join("").replace(/--- Page \d+ ---|\s/g, "").length;
+    if (chars < 20 * Math.min(pages.length, 5)) throw new T.UserError("This PDF has almost no text to read. If it's a scan (photos of paper), run OCR PDF first, then try again.");
+    return pages;
+  }
+  async function aiSummaryText(f, o, ctx) {
+    const pages = await readForAi(f, ctx);
+    ctx.progress("The AI is reading your document…");
+    return serverCall("ai-summary-text", null, { text: pages.join("\n\n"), name: f.name, length: o.length, lang: o.lang });
+  }
+  async function aiTranslateText(f, o, ctx) {
+    // Parts of at most 8000 characters, so even a wordy target language fits in one AI answer.
+    const pages = await readForAi(f, ctx), LIMIT = 8000, MAX_PARTS = 15, parts = [];
+    for (const s of pages.flatMap((p) => splitText(p, LIMIT))) {
+      if (parts.length && (parts[parts.length - 1] + "\n\n" + s).length <= LIMIT) parts[parts.length - 1] += "\n\n" + s; else parts.push(s);
+    }
+    if (parts.length > MAX_PARTS) throw new T.UserError(`This document is too long to translate here at once (about ${Math.round(MAX_PARTS * LIMIT / 3000)} pages of text at most). Use Split PDF and translate it in parts.`);
+    // Parts already translated are kept on the file, so after a limit or network error "Translate" continues
+    // where it stopped instead of starting over (each part counts against the hourly AI limit).
+    const key = o.to + "\u0000" + parts.join("\u0001");
+    if (!f._tr || f._tr.key !== key) f._tr = { key, out: [] };
+    const out = f._tr.out;
+    for (let i = out.length; i < parts.length; i++) {
+      ctx.progress(parts.length > 1 ? `Translating part ${i + 1} of ${parts.length}…` : "Translating…");
+      try { out.push(new TextDecoder().decode(await serverCall("ai-translate-text", null, { text: parts[i], name: f.name, to: o.to }))); }
+      catch (e) {
+        if (!out.length || !(e instanceof T.UserError) || /^Cancelled/.test(e.message)) throw e;
+        throw new T.UserError(`${e.message.replace(/\.?$/, ".")} ${out.length} of ${parts.length} parts are already translated and kept: press Translate again later to continue from part ${out.length + 1}.`);
+      }
+    }
+    return markdownToDocx(out.join("\n\n"), ["Urdu", "Arabic", "Persian"].includes(o.to) ? { rtl: true, bidiLang: { Urdu: "ur-PK", Arabic: "ar-SA", Persian: "fa-IR" }[o.to] } : {});
+  }
+  // Cuts text into pieces of at most `limit` characters without losing any: at blank lines first, then at line
+  // breaks, sentence ends and spaces, and only as a last resort in the middle of a word.
+  // Each separator stays on the end of its piece, so joining the pieces gives back exactly the original text.
+  function splitText(s, limit, seps = [/(?<=\n\n)/, /(?<=\n)/, /(?<=[.!?。]\s)/, /(?<=\s)/]) {
+    if (s.length <= limit) return [s];
+    if (!seps.length) { const out = []; for (let i = 0; i < s.length; i += limit) out.push(s.slice(i, i + limit)); return out; }
+    const [sep, ...rest] = seps, out = [];
+    for (const bit of s.split(sep)) {
+      for (const piece of splitText(bit, limit, rest)) {
+        if (out.length && (out[out.length - 1] + piece).length <= limit) out[out.length - 1] += piece; else out.push(piece);
+      }
+    }
+    return out;
+  }
+  // The AI's simple Markdown (headings, bullets, tables, **bold**) as a Word file, using the OCR tool's writer.
+  function markdownToDocx(md, opts) {
+    const runs = (s) => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((p) => /^\*\*[^*]+\*\*$/.test(p) ? { t: p.slice(2, -2), b: true } : { t: p.replace(/\*\*/g, "") });
+    const items = [], TEXT_W = 451;
+    let rows = [];
+    const flush = () => {
+      if (!rows.length) return;
+      const cols = Math.max(...rows.map((r) => r.length)), w = TEXT_W / cols;
+      items.push({ type: "table", ruled: true, cols: Array(cols).fill(w), rows: rows.map((r, ri) => Array.from({ length: cols }, (_, ci) => ({ span: 1, paras: [runs(r[ci] || "").map((x) => ri ? x : { ...x, b: true })], shade: ri ? null : "F2F2F2" }))) });
+      rows = [];
+    };
+    for (const line of md.split(/\r?\n/)) {
+      const s = line.trim();
+      if (/^\|.*\|$/.test(s)) {
+        const cells = s.slice(1, -1).split("|").map((c) => c.trim());
+        if (!cells.every((c) => !c || /^:?-{2,}:?$/.test(c))) rows.push(cells);
+        continue;
+      }
+      flush();
+      if (!s || /^--- Page \d+ ---$/.test(s)) continue;
+      let m;
+      if ((m = /^(#{1,3})\s+(.*)$/.exec(s))) items.push({ style: "Heading" + m[1].length, runs: runs(m[2]) });
+      else if ((m = /^[-*•]\s+(.*)$/.exec(s))) items.push({ list: "bullet", runs: runs(m[1]) });
+      else items.push({ runs: runs(s) });
+    }
+    flush();
+    if (!items.length) throw new T.UserError("The AI returned an empty translation. Try again.");
+    return OcrDocx.build([{ page: { mL: 72, mR: 72, mT: 72, mB: 72 }, items }], opts);
   }
   let chatInfo = null; // {provider, freeTier} from the server
   async function chatWidget(box, ctx) {
@@ -4706,9 +4940,9 @@ const Tools = (() => {
         return [{ name: `${base(f.name)}-compressed.pdf`, bytes: out, mime: MIME.pdf }];
       } },
 
-    { key: "repair", group: "Optimize", name: "Repair PDF", title: "Repair a damaged PDF", kind: "pdf", inspect: false, server: true, button: "Repair",
+    { key: "repair", group: "Optimize", name: "Repair PDF", title: "Repair a damaged PDF", kind: "pdf", inspect: false, button: "Repair",
       blurb: "Try to recover a PDF that won't open or shows errors. Works for broken structure; it can't bring back missing data.",
-      run: async ([f]) => [{ name: `${base(f.name)}-repaired.pdf`, bytes: await serverCall("repair", f.file), mime: MIME.pdf }] },
+      run: async ([f], o, ctx) => [{ name: `${base(f.name)}-repaired.pdf`, bytes: await repairPdf(new Uint8Array(await f.file.arrayBuffer()), ctx), mime: MIME.pdf }] },
 
     { key: "ocr", group: "Optimize", name: "OCR PDF", title: "Make a scanned PDF searchable", kind: "pdf", button: "Recognize text",
       blurb: "Read the text in scanned pages so you can search, select and copy it. The page looks the same. Runs in your browser; the first use downloads the reading engine (about 10 MB).",
@@ -4811,14 +5045,30 @@ const Tools = (() => {
       blurb: "Pull the tables out of a PDF into an .xlsx file, one sheet per table. Only finds real tables.",
       run: async ([f]) => [{ name: base(f.name) + ".xlsx", bytes: await serverCall("to-xlsx", f.file), mime: MIME.xlsx }] },
 
-    { key: "pdf2ppt", group: "Convert from PDF", name: "PDF to PowerPoint", title: "PDF to PowerPoint", kind: "pdf", inspect: false, server: true, button: "Convert",
+    { key: "pdf2ppt", group: "Convert from PDF", name: "PDF to PowerPoint", title: "PDF to PowerPoint", kind: "pdf", button: "Convert",
       blurb: "Each page becomes a slide. The slides are pictures of your pages, so the text can't be edited.",
-      run: async ([f]) => [{ name: base(f.name) + ".pptx", bytes: await serverCall("to-pptx", f.file), mime: MIME.pptx }] },
+      run: async ([f], o, ctx) => [{ name: base(f.name) + ".pptx", bytes: await pdfToPptx(f.bytes, ctx), mime: MIME.pptx }] },
 
-    { key: "word2jpg", group: "Convert from PDF", name: "Word to JPG", title: "Word to JPG", kind: "word", server: true, button: "Convert",
-      blurb: "Turn each page of a Word document into a JPG image.",
+    { key: "word2jpg", group: "Convert from PDF", name: "Word to JPG", title: "Word to JPG", kind: "word", button: "Convert",
+      blurb: "Turn each page of a .docx Word document into a JPG image, in your browser.",
       opts: [{ id: "dpi", type: "radio", label: "Quality", value: "150", choices: [["96", "Screen"], ["150", "Good"], ["300", "Print"]] }],
-      run: async ([f], o, ctx) => { ctx.progress("Converting document…"); const pdf = await serverCall("convert", f.file); return pdfToImages(pdf, base(f.name), "jpg", +o.dpi, ctx); } },
+      run: async ([f], o, ctx) => {
+        if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn't a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
+        ctx.progress(`Opening ${f.name}…`);
+        const out = [];
+        try {
+          // html2canvas draws at 96 dpi when scale is 1
+          await docxToPdf(f.file, null, { scale: +o.dpi / 96, onPage: async (c, i, n) => {
+            ctx.progress(`Drawing page ${i + 1} of ${n}…`);
+            out.push({ name: `${base(f.name)}-page-${i + 1}.jpg`, blob: await R.toBlob(c, MIME.jpg, 0.92), mime: MIME.jpg });
+          } });
+        } catch (e) {
+          if (e instanceof T.UserError || e.constructor.name === "Cancelled") throw e;
+          if (/network/.test(e.message)) throw new T.UserError("Couldn't download the Word converter. Check your internet connection and try again.");
+          throw new T.UserError(`Couldn't read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
+        }
+        return out;
+      } },
 
     { key: "pdfa", group: "Convert from PDF", name: "PDF to PDF/A", title: "PDF to PDF/A", kind: "pdf", inspect: false, server: true, button: "Convert",
       blurb: "Make an archive-safe PDF/A-2b copy, the format many courts, archives and government offices ask for. Fonts are embedded.",
@@ -4975,16 +5225,16 @@ const Tools = (() => {
       ready: (files, o) => !!(o.text || "").trim(),
       run: async ([f], o) => [{ name: `${base(f.name)}-watermarked.pdf`, bytes: await watermarkBytes(f.bytes, o), mime: MIME.pdf }] },
 
-    { key: "protect", group: "Edit & security", name: "Protect PDF", title: "Password-protect a PDF", kind: "pdf", inspect: false, server: true, button: "Protect",
+    { key: "protect", group: "Edit & security", name: "Protect PDF", title: "Password-protect a PDF", kind: "pdf", inspect: false, button: "Protect",
       blurb: "Lock a PDF with a password (AES-256). Anyone opening it will need the password, and you can't recover it if you forget it.",
       opts: [{ id: "password", type: "text", label: "Password", placeholder: "Choose a password", secret: true }],
       ready: (files, o) => !!o.password,
-      run: async ([f], o) => [{ name: `${base(f.name)}-protected.pdf`, bytes: await serverCall("protect", f.file, { password: o.password }), mime: MIME.pdf }] },
+      run: async ([f], o) => [{ name: `${base(f.name)}-protected.pdf`, bytes: await protectPdf(new Uint8Array(await f.file.arrayBuffer()), o.password), mime: MIME.pdf }] },
 
-    { key: "unlock", group: "Edit & security", name: "Unlock PDF", title: "Unlock a PDF", kind: "pdf", inspect: false, server: true, button: "Unlock",
+    { key: "unlock", group: "Edit & security", name: "Unlock PDF", title: "Unlock a PDF", kind: "pdf", inspect: false, button: "Unlock",
       blurb: "Remove the password from a PDF. You need to know the password; this can't crack one.",
       opts: [{ id: "password", type: "text", label: "Current password", placeholder: "Leave empty if it only has editing restrictions", secret: true }],
-      run: async ([f], o) => [{ name: `${base(f.name)}-unlocked.pdf`, bytes: await serverCall("unlock", f.file, { password: o.password || "" }), mime: MIME.pdf }] },
+      run: async ([f], o, ctx) => [{ name: `${base(f.name)}-unlocked.pdf`, bytes: await unlockPdf(new Uint8Array(await f.file.arrayBuffer()), o.password || "", ctx), mime: MIME.pdf }] },
 
     { key: "compare", group: "Edit & security", name: "Compare PDF", title: "Compare two PDFs", kind: "pdf", multi: true, min: 2, max: 2, button: "Compare",
       blurb: "Add the old and new versions (in that order). Pages that differ are shown side by side, with changes in red.",
@@ -5093,14 +5343,14 @@ const Tools = (() => {
 
     // ===== AI (needs the server and an Anthropic API key) =====
     { key: "summarize", group: "AI", name: "AI Summarizer", title: "Summarize a PDF with AI", kind: "pdf", inspect: false, server: true, ai: true, button: "Summarize",
-      blurb: "Get the key points, dates and action items of a long PDF in seconds. Works on scanned pages too.",
+      blurb: "Get the key points, dates and action items of a long PDF in seconds. Scanned pages (photos of paper) need OCR PDF first.",
       opts: [
         { id: "length", type: "radio", label: "Length", value: "short", choices: [["short", "Short"], ["long", "Detailed"]] },
         { id: "lang", type: "select", label: "Write the summary in", value: "", choices: [["", "The document's language"], ...LANGS.map((l) => [l, l])] },
       ],
       run: async ([f], o, ctx) => {
         ctx.progress("Reading the document… this can take a minute.");
-        const bytes = await serverCall("ai-summary", f.file, { length: o.length, lang: o.lang });
+        const bytes = useTextAi("ai-summary") ? await aiSummaryText(f, o, ctx) : await serverCall("ai-summary", f.file, { length: o.length, lang: o.lang });
         const box = document.createElement("div"); box.className = "aibox"; box.textContent = new TextDecoder().decode(bytes);
         ctx.note("AI can make mistakes. Check anything important against the document.");
         return [{ node: box }, { name: `${base(f.name)}-summary.md`, bytes, mime: "text/markdown" }];
@@ -5116,7 +5366,8 @@ const Tools = (() => {
       opts: [{ id: "to", type: "select", label: "Translate into", value: "English", choices: LANGS.map((l) => [l, l]) }],
       run: async ([f], o, ctx) => {
         ctx.progress("Translating… long documents can take a few minutes.");
-        return [{ name: `${base(f.name)}-${o.to.toLowerCase()}.docx`, bytes: await serverCall("ai-translate", f.file, { to: o.to }), mime: MIME.docx }];
+        const bytes = useTextAi("ai-translate") ? await aiTranslateText(f, o, ctx) : await serverCall("ai-translate", f.file, { to: o.to });
+        return [{ name: `${base(f.name)}-${o.to.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-+|-+$/g, "")}.docx`, bytes, mime: MIME.docx }];
       } },
   ];
 
@@ -5168,7 +5419,7 @@ const KINDS = {
 // Which server endpoint each "server" tool needs. Tools whose endpoint is missing are hidden.
 const SERVER_OP = { repair: "repair", word2pdf: "convert", ppt2pdf: "convert", excel2pdf: "convert", word2jpg: "convert",
   pdf2word: "to-docx", pdf2excel: "to-xlsx", pdf2ppt: "to-pptx", protect: "protect", unlock: "unlock",
-  pdfa: "pdfa", html2pdf: "html", summarize: "ai-summary", translate: "ai-translate", chat: "ai-chat" };
+  pdfa: "pdfa", html2pdf: "html", summarize: ["ai-summary", "ai-summary-text"], translate: ["ai-translate", "ai-translate-text"], chat: "ai-chat" };
 
 // ---------- icons ----------
 const P = {
@@ -5582,6 +5833,11 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
   let saved = null; try { saved = localStorage.getItem("theme"); } catch {}
   if (!saved) document.documentElement.dataset.theme = e.matches ? "dark" : "light";
 });
+const themeLabel = () => {
+  const l = document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  $("theme").setAttribute("aria-label", l); $("theme").title = l;
+};
+new MutationObserver(themeLabel).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); themeLabel();
 $("theme").onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
@@ -5632,6 +5888,8 @@ function select(key) {
   $("addmore").classList.toggle("hidden", !t.multi);
   $("foot").textContent = t.chat
     ? `This tool reads the text of your PDF in your browser and sends it, with your questions, to ${CHAT && CHAT.provider === "gemini" ? "Google Gemini" : "Claude (Anthropic's AI)"} through the server. PDF Montage doesn't keep a copy, but ${CHAT && CHAT.provider === "gemini" ? "Google's" : "Anthropic's"} terms apply to what the AI receives.`
+    : t.ai && !SRV_OPS.includes(SERVER_OP[t.key][0])
+    ? "This tool reads the text of your PDF in your browser and sends only the text to Google Gemini through the server. PDF Montage doesn't keep a copy, but Google's terms apply to what the AI receives."
     : t.ai
     ? "This tool sends your file to the server, which passes it to Claude (Anthropic's AI) to read, then deletes it."
     : t.server
@@ -5648,7 +5906,34 @@ function select(key) {
   $("files").classList.toggle("hidden", !!t.textOnly);
   $("urlrow").classList.toggle("hidden", !t.url); $("urlin").value = "";
   clearResults(); setMsg("");
-  renderFiles(); renderOpts(); refresh(); renderHelp(t);
+  renderFiles(); renderOpts(); refresh(); renderHelp(t); renderGuide(t);
+}
+// "How to …" steps, intro and related tools, from guides.json. On a tool's own address the Worker has already
+// written this tool's guide into the page; switching tools inside the page fills it here.
+let GUIDES = null;
+function renderGuide(t) {
+  const box = $("tguide");
+  if (box.dataset.key === t.key) { box.hidden = false; return; }
+  box.hidden = true; box.replaceChildren(); delete box.dataset.key;
+  if (location.protocol === "file:") return;
+  (GUIDES ||= fetch("/guides.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({ })))
+    .then((all) => {
+      const g = all[t.key]; if (!g || current !== t.key) return;
+      const h = document.createElement("h2"); h.id = "tguideh"; h.textContent = g.howTo;
+      const p = document.createElement("p"); p.className = "tg-intro"; p.textContent = g.intro;
+      const ol = document.createElement("ol"); ol.className = "tg-steps";
+      for (const [lead, rest] of g.steps) { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = lead; li.append(b, " " + rest); ol.append(li); }
+      box.append(h, p, ol);
+      const rel = (g.related || []).filter((k) => LIST.some((x) => x.key === k));
+      if (rel.length) {
+        const d = document.createElement("div"); d.className = "tg-rel";
+        const h3 = document.createElement("h3"); h3.textContent = "Related tools";
+        const ul = document.createElement("ul");
+        for (const k of rel) { const li = document.createElement("li"), a = document.createElement("a"); a.href = toolHref(k); a.textContent = TOOLS[k].name; li.append(a); ul.append(li); }
+        d.append(h3, ul); box.append(d);
+      }
+      box.dataset.key = t.key; box.hidden = false;
+    });
 }
 // The lock line under the drop zone, and what happens without internet.
 const NEEDS_NET = new Set(["ocr", "jpg2word", "scan", "heic2jpg", "word2pdf"]); // these fetch extra parts the first time they're used
@@ -5775,14 +6060,8 @@ function metaText(f) {
 // PDFs with an owner password only (no password to open, but editing or copying blocked) are decrypted with
 // a pdf-lib build that supports encryption. It loads only when such a file is added. Returns null when the
 // file really needs a password to open.
-let unlockLib = null;
 function unlockRestricted(bytes) {
-  unlockLib = unlockLib || (() => {
-    const keep = window.PDFLib; // the second library also calls itself PDFLib: keep ours as the global
-    return loadScript("lib/pdf-lib-unlock.min.js?v=" + "2294a0bb87") /* split so sw.js doesn't pre-cache it for everyone */.then(() => { const L = window.PDFLib; window.PDFLib = keep; return L; },
-      (e) => { unlockLib = null; throw e; });
-  })();
-  return unlockLib.then(async (L) => {
+  return needCantoo().then(async (L) => {
     try { return new Uint8Array(await (await L.PDFDocument.load(bytes, { password: "" })).save()); } catch { return null; }
   }, () => null);
 }
@@ -6229,7 +6508,7 @@ function refresh() {
   $("runwhy").textContent = why;
 }
 function setMsg(text, isErr) { const m = $("msg"); m.textContent = text; m.className = isErr ? "err" : text && isErr === false ? "info" : ""; }
-function clearResults() { resultUrls.forEach(URL.revokeObjectURL); resultUrls = []; $("results").innerHTML = ""; $("cmpv").hidden = true; $("cmpv").replaceChildren(); $("shrink").hidden = true; $("next").classList.add("hidden"); }
+function clearResults() { resultUrls.forEach(URL.revokeObjectURL); resultUrls = []; $("results").innerHTML = ""; $("cmpv").hidden = true; $("cmpv").replaceChildren(); $("s-done").classList.remove("cmp-on"); $("shrink").hidden = true; $("next").classList.add("hidden"); }
 
 function resultRow(label, url, filename, btnText) {
   const li = document.createElement("li"); li.className = "result";
@@ -6542,7 +6821,7 @@ async function showCompare(f, outBlob, isPdf, job) {
     rg.setAttribute("aria-label", "Compare before and after. Lower shows more of the result, higher shows more of the original.");
     rg.oninput = () => st.style.setProperty("--x", rg.value + "%");
     st.append(after, before, la, lb, bar, rg);
-    box.replaceChildren(h, st); box.hidden = false;
+    box.replaceChildren(h, st); box.hidden = false; $("s-done").classList.add("cmp-on");
   } catch { /* the compare view is a bonus; the download is already there */ }
 }
 // "Do more with this file": hand the result straight to another tool
@@ -6570,7 +6849,7 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
 (async () => {
   const srv = await detectServer();
   SRV_OPS = srv ? srv.ops : [];
-  LIST = Tools.list.filter((t) => !t.server || (srv && srv.ops.includes(SERVER_OP[t.key])));
+  LIST = Tools.list.filter((t) => !t.server || (srv && [].concat(SERVER_OP[t.key]).some((op) => srv.ops.includes(op))));
   TOOLS = Object.fromEntries(LIST.map((t) => [t.key, t]));
   Tools.setAvailable(LIST.map((t) => t.key));
   Tools.setChatInfo(srv && srv.chat); CHAT = srv && srv.chat;
@@ -6614,7 +6893,8 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
     const ai = CHAT && CHAT.provider === "gemini" ? "Google Gemini" : "an AI service";
     $("srvtext").textContent = `${said} ${one ? "uses" : "use"} the server, and ${one ? "its card says" : "their cards say"} “Uses server”.`
       + (srvTools.some((t) => t.chat) ? ` Chat with PDF sends the PDF’s text and your questions to ${ai}.` : "")
-      + (srvTools.some((t) => t.ai && !t.chat) ? " The AI tools send the document to Claude, Anthropic’s AI." : "");
+      + (srvTools.some((t) => t.ai && !t.chat) ? (SRV_OPS.includes("ai-summary") || SRV_OPS.includes("ai-translate")
+        ? " The AI tools send the document to Claude, Anthropic’s AI." : " AI Summarizer and Translate PDF send only the PDF’s text to Google Gemini.") : "");
     $("faqup").textContent += ` Right now that is ${said}.` + (srvTools.some((t) => t.chat) ? ` Chat with PDF sends the PDF’s text and your questions to ${ai}.` : "");
   }
   renderRecent();

@@ -22,11 +22,22 @@ if not exist .venv (
   call .venv\Scripts\activate.bat
 )
 
+rem A key saved in Windows (setx GEMINI_API_KEY ...) only reaches windows opened after the next sign-in.
+rem Read it from the saved settings so the AI tools work right away. The key is never written to a file.
+if not defined GEMINI_API_KEY for /f "tokens=2,*" %%a in ('reg query HKCU\Environment /v GEMINI_API_KEY 2^>nul ^| find "GEMINI_API_KEY"') do set "GEMINI_API_KEY=%%b"
+
 echo.
 echo Optional extras (tools stay hidden until these are installed):
 echo   - LibreOffice  : Word / Excel / PowerPoint to PDF   (libreoffice.org)
 echo   - Ghostscript  : PDF to PDF/A                         (ghostscript.com)
-echo   - AI tools     : run "ant auth login" or set ANTHROPIC_API_KEY before starting
+if defined GEMINI_API_KEY (
+  echo   - AI tools     : on ^(Google Gemini key found^)
+) else if defined ANTHROPIC_API_KEY (
+  echo   - AI tools     : on ^(Anthropic Claude key found^)
+) else (
+  echo   - AI tools     : set a key first: setx GEMINI_API_KEY your-key ^(aistudio.google.com^)
+  echo                    or set ANTHROPIC_API_KEY / run "ant auth login" for Claude
+)
 echo.
 echo Starting. Your browser will open. Keep this window open while you use the site.
 echo To stop: close this window.

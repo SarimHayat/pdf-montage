@@ -1,0 +1,12 @@
+{
+ "merge": {
+  "howTo": "How to merge PDF files",
+  "intro": "Merge PDF joins two or more PDF files into one document, in the order you choose. It runs entirely in your browser: your files are read and combined on your own device and never uploaded, so it's safe for contracts, bank statements and ID scans. It's free, with no sign-up and no watermark, and it works on phones too.",
+  "steps": [
+   ["Add your PDFs.", "Press “Select files”, or drop two or more PDFs onto the page."],
+   ["Put them in order.", "Drag a file by its handle (⠿), use the ↑ and ↓ buttons, or press “Sort A–Z”. Press “Edit pages” to move, turn or delete single pages."],
+   ["Merge and download.", "Press “Merge”. Your combined PDF is ready in a moment, made on your device."]
+  ],
+  "related": ["split", "organize", "compress", "images"]
+ }
+}
