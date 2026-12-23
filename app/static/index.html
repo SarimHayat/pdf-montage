@@ -34,7 +34,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
 <style>
   :root {
     --bg:#F5F6F8; --bg2:#FFFFFF; --panel:#FFFFFF; --field:#F5F6F8; --ink:#0B1220; --muted:#566377; --line:#DCE0E8;
-    --accent:#D82A25; --accent-ink:#FFFFFF; --accent-soft:#FCEBEA; --blue:#1F5BFF; --ok:#14804F; --err:#B3261E;
+    --accent:#D82A25; --accent-ink:#FFFFFF; --accent-soft:#FCEBEA; --blue:#1F5BFF; --ok:#106B42; --err:#B3261E;
     --shadow:0 1px 2px rgba(11,18,32,.06), 0 8px 24px rgba(11,18,32,.07);
     --display:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --text:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -134,6 +134,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .row .meta { color:var(--muted); font-size:.88rem; } .row .meta.bad { color:var(--err); }
   .row .tools { grid-row:1 / span 2; grid-column:3; display:flex; gap:6px; }
   .small { font:inherit; font-size:.88rem; background:var(--field); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 14px; min-height:44px; min-width:44px; cursor:pointer; }
+  .small.ib { display:inline-grid; place-items:center; } .small.ib svg.i { width:18px; height:18px; }
   .small:hover:not(:disabled) { border-color:var(--accent); } .small:disabled { opacity:.35; cursor:default; }
   .small[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   .optbox { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
@@ -221,6 +222,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .wfstep .wfopts { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
   .wflist { display:grid; gap:10px; margin:12px 0; }
   .chatlog { display:flex; flex-direction:column; gap:10px; max-height:460px; overflow-y:auto; padding:12px; background:var(--bg); border:1px solid var(--line); border-radius:12px; min-height:120px; }
+  .chatlog:has(.chatempty) { place-content:center; } .chatempty { color:var(--muted); font-size:.95rem; text-align:center; }
   .chatlog .msg { max-width:85%; padding:10px 14px; border-radius:14px; white-space:pre-wrap; line-height:1.6; unicode-bidi:plaintext; }
   .chatlog .msg.me { align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-bottom-right-radius:4px; }
   .chatlog .msg.ai { align-self:flex-start; background:var(--field); border:1px solid var(--line); border-bottom-left-radius:4px; }
@@ -241,14 +243,14 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .runbar { text-align:center; } .runbar .hint { margin-top:10px; min-height:1.4em; }
   #msg .undo { margin-left:6px; padding:6px 14px; min-height:36px; vertical-align:middle; }
   #msg { text-align:center; margin-top:14px; min-height:1.5em; color:var(--muted); } #msg.err { color:var(--err); font-weight:600; }
-  .note { text-align:center; color:var(--muted); font-size:.88rem; margin-top:16px; }
+  .note { text-align:center; color:var(--muted); font-size:.88rem; max-width:74ch; margin:20px auto 0; }
 
   .done { text-align:center; }
   .done .ok { width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#FFA24A,#FF5A54 55%,#B8261F); color:#fff; box-shadow:0 10px 26px rgba(216,42,37,.28); display:grid; place-items:center; margin:0 auto 14px; font-size:32px; }
   .done .ok svg { stroke-width:3; }
   .done h2 { font-size:2rem; margin-bottom:6px; } .done .sum { color:var(--muted); margin-bottom:22px; }
   .results { display:grid; gap:8px; text-align:left; margin-bottom:22px; }
-  .result { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:10px; padding:10px 14px; }
+  .result { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 12px 12px 18px; }
   .result .name { overflow-wrap:anywhere; font-weight:600; }
   a.dl { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--accent-ink); border-radius:10px; padding:8px 16px; white-space:nowrap; transition:filter .12s, transform .12s; }
   a.dl:hover { filter:brightness(1.06); transform:translateY(-1px); } a.dl:active { transform:translateY(1px); }
@@ -282,7 +284,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .psteps li { flex:1; display:flex; align-items:center; gap:7px; font-size:.82rem; font-weight:600; color:var(--muted); padding:7px 9px; border-radius:10px; background:var(--field); transition:color .2s, background .2s; }
   .psteps li b { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:.72rem; background:var(--line); color:var(--muted); flex:none; transition:background .2s, color .2s; }
   .psteps li.now { color:var(--ink); background:var(--accent-soft); } .psteps li.now b { background:var(--accent); color:var(--accent-ink); }
-  .psteps li.done { color:var(--ink); } .psteps li.done b { background:var(--ok); color:#fff; font-size:0; }
+  .psteps li.done { color:var(--ink); } .psteps li.done b { background:var(--ok); color:var(--panel); font-size:0; }
   .psteps li.done b::after { content:"✓"; font-size:.72rem; }
   .prog #cancel { width:100%; }
   .psteps li { min-width:0; }
@@ -373,7 +375,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   #cur.on { opacity:1; } #cur.big { width:76px; height:76px; margin:-38px 0 0 -38px; }
   .band { overflow:hidden; padding:56px 0; background:var(--bg); border-bottom:1px solid var(--line); display:grid; gap:6px; }
   .band div { white-space:nowrap; font:800 clamp(4rem,11vw,10rem)/1 var(--display); letter-spacing:-.04em; will-change:transform; }
-  .band .o { color:transparent; -webkit-text-stroke:2px var(--ink); }
+  .band .o { color:var(--bg); -webkit-text-stroke:4px var(--ink); paint-order:stroke fill; letter-spacing:-.015em; }
   .m { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.14em; margin-bottom:-.14em; }
   .mi { display:inline-block; transform:translateY(112%); transition:transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:calc(var(--k) * 60ms); }
   .in .mi { transform:none; }
@@ -395,7 +397,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   @media (prefers-reduced-motion:reduce) { html.launch #launch { animation-delay:.6s; animation-duration:.01s; } #launch .lname { animation:none; } }
 
   /* ===== pinned scene + page wipe ===== */
-  .scene { height:140vh; position:relative; --ink:#EAF0FA; --muted:#A9B6CC; --line:rgba(255,255,255,.14); background:#0C0F16; color:var(--ink); }
+  .scene { height:140vh; position:relative; --ok:#4FD1A0; --ink:#EAF0FA; --muted:#A9B6CC; --line:rgba(255,255,255,.14); background:#0C0F16; color:var(--ink); }
   .pin { position:sticky; top:0; height:100vh; height:100svh; display:grid; align-items:center; overflow:hidden; }
   .sgrid { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
   .stext h2 { font-size:clamp(2.2rem,5vw,4.4rem); margin-bottom:16px; } .stext p { color:var(--muted); max-width:44ch; font-size:1.1rem; }
@@ -416,7 +418,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   /* file thumbnails and drag to reorder */
   .row .ext.has-thumb { background:#fff; border:1px solid var(--line); padding:2px; overflow:hidden; height:56px; }
   .row .ext.has-thumb img { width:100%; height:100%; object-fit:contain; display:block; border-radius:6px; }
-  .row .grip { cursor:grab; touch-action:none; font-size:1.15rem; line-height:1; }
+  .row .grip { cursor:grab; touch-action:none; }
   .row.dragging { position:relative; z-index:2; border-color:var(--accent); box-shadow:0 14px 34px rgba(0,0,0,.22); }
   body.dragsort, body.dragsort * { user-select:none; cursor:grabbing !important; }
   /* drop files anywhere */
@@ -430,7 +432,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .sugg .si svg { width:18px; height:18px; }
   .sugg b { display:block; font-weight:700; } .sugg small { display:block; color:var(--muted); font-size:.8rem; }
   @media (max-width:480px) { .sugg { grid-template-columns:1fr; } }
-  .droptip { color:var(--muted); font-size:.92rem; margin:-6px 0 14px; }
+  .droptip { color:var(--muted); font-size:.92rem; margin:-8px 0 26px; }
   @media (hover:none) { .droptip { display:none; } }
   /* finished files */
   .rfile { justify-content:flex-start; }
@@ -445,7 +447,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   @media (max-width:640px) { .rfile { flex-wrap:wrap; } .racts { width:100%; min-width:0; } .racts > * { flex:1; min-width:0; justify-content:center; padding-left:8px; padding-right:8px; } }
   .shrink { max-width:420px; margin:0 auto 22px; }
   .shrink .sz { display:flex; justify-content:center; align-items:baseline; gap:12px; font-family:var(--display); font-size:1.6rem; font-weight:800; }
-  .shrink .sz span { color:var(--muted); font-weight:400; } .shrink .sz b:last-child { color:var(--ok); }
+  .shrink .sz { align-items:center; } .shrink .sz span { color:var(--muted); display:grid; font-size:1.3rem; } .shrink .sz b:last-child { color:var(--ok); }
   .sbar { height:10px; border-radius:99px; background:var(--field); border:1px solid var(--line); overflow:hidden; margin:10px 0 6px; }
   .sbar i { display:block; height:100%; width:100%; background:var(--ok); border-radius:99px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
   .shrink p { color:var(--muted); font-size:.95rem; font-weight:600; }
@@ -509,7 +511,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .pvbody { min-height:200px; display:grid; place-items:center; }
   .pvc { display:block; max-width:100%; height:auto; background:#fff; border-radius:4px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
   /* questions under each tool */
-  .tguide { max-width:760px; margin:44px auto 0; }
+  .tguide { max-width:860px; margin:44px auto 0; }
   .tguide h2 { font-size:1.3rem; margin-bottom:10px; }
   .tg-intro { color:var(--muted); max-width:66ch; margin:0 0 18px; }
   .tg-steps { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:tg; }
@@ -521,7 +523,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .tg-rel ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
   .tg-rel a { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--panel); text-decoration:none; font-weight:600; }
   .tg-rel a:hover { border-color:var(--accent); color:var(--accent); }
-  .tfaq { max-width:760px; margin:44px auto 0; }
+  .tfaq { max-width:860px; margin:44px auto 0; }
   .tfaq h2 { font-size:1.3rem; margin-bottom:14px; }
   @media (prefers-reduced-motion:reduce) { .scene { height:auto; } .pin { position:static; height:auto; padding:80px 0; } #wipe { display:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
@@ -534,9 +536,14 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .proof strong { display:block; margin-bottom:6px; font-family:var(--display); font-weight:800; font-size:clamp(1.35rem,2.3vw,1.75rem); line-height:1.1; letter-spacing:-.02em; }
   .proof span { color:var(--muted); font-size:1rem; }
   .problem, .faq { padding:72px 0; }
-  .problem { border-bottom:1px solid var(--line); }
+  .problem { border-bottom:1px solid var(--line); } .problem .sechead { margin-bottom:0; }
   .faq details, .tfaq details { border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:12px; max-width:760px; }
-  .faq summary, .tfaq summary { font-weight:700; cursor:pointer; padding:16px 20px; }
+  .tfaq details { max-width:none; }
+  .faq summary, .tfaq summary { font-weight:700; cursor:pointer; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; list-style:none; border-radius:12px; }
+  .faq summary::-webkit-details-marker, .tfaq summary::-webkit-details-marker { display:none; }
+  .faq summary::after, .tfaq summary::after { content:""; flex:none; width:8px; height:8px; margin:-4px 3px 0 0; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .2s, border-color .2s; }
+  .faq details[open] > summary::after, .tfaq details[open] > summary::after { transform:translateY(4px) rotate(225deg); }
+  .faq summary:hover::after, .tfaq summary:hover::after { border-color:var(--accent); }
   .faq details p, .tfaq details p { color:var(--muted); margin:-6px 20px 16px; max-width:62ch; }
   @media (max-width:640px) { .legal a { display:inline-flex; align-items:center; min-height:44px; } .cropmm summary { padding:10px 0; } }
   @media (max-width:640px) { .proof ul { grid-template-columns:1fr; } .problem, .faq { padding:48px 0; } }
@@ -562,7 +569,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .hs-input input:focus ~ .hs-kbd, .hs-input input:not(:placeholder-shown) ~ .hs-kbd { display:none; }
   .hs-panel { position:absolute; right:0; top:calc(100% + 12px); width:min(440px,calc(100vw - 24px)); max-height:min(72vh,480px); overflow:auto; padding:6px; background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); visibility:hidden; opacity:0; transform:translateY(-4px); transition:opacity .12s ease, transform .12s ease, visibility 0s .12s; z-index:30; }
   .hsearch[data-open] .hs-panel { visibility:visible; opacity:1; transform:none; transition:opacity .16s ease, transform .16s ease, visibility 0s; }
-  .hs-head { padding:8px 12px 4px; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .hs-head { padding:8px 12px 4px; font-size:.82rem; font-weight:600; color:var(--muted); }
   .hs-head[hidden], .hs-none[hidden] { display:none; }
   .hs-list { list-style:none; margin:0; padding:0; }
   .hs-opt { display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; padding:9px 12px; border-radius:10px; cursor:pointer; }
@@ -570,7 +577,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .hs-opt .hs-i { width:36px; height:36px; border-radius:9px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); font-size:20px; }
   .hs-opt[aria-selected="true"] .hs-i { background:var(--panel); }
   .hs-name { display:block; font-weight:700; font-size:.95rem; }
-  .hs-name mark { background:none; color:var(--accent); }
+  .hs-name mark { background:none; color:color-mix(in srgb,var(--accent) 82%,var(--ink)); }
   .hs-sub { color:var(--muted); font-size:.82rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .hs-tag { font-size:.72rem; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; white-space:nowrap; }
   .hs-none { padding:16px 14px 12px; display:grid; gap:6px; color:var(--muted); font-size:.92rem; }
@@ -589,7 +596,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   html:has(.dd.open) #cur, html:has(.hsearch[data-open]) #cur { opacity:0; }
   .dd-col { opacity:0; transform:translateY(8px); transition:opacity .12s ease, transform .12s ease; }
   .dd.open .dd-col { opacity:1; transform:none; transition:opacity .22s ease calc(var(--i)*30ms + 50ms), transform .22s cubic-bezier(.2,.7,.2,1) calc(var(--i)*30ms + 50ms); }
-  .dd-h { margin:0 0 8px; padding:0 10px; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .dd-h { margin:0 0 8px; padding:0 10px; font-size:.82rem; font-weight:600; color:var(--muted); }
   .dd-col ul { list-style:none; margin:0; padding:0; }
   .main .dd-panel a { display:flex; align-items:center; gap:10px; min-height:40px; padding:7px 10px; border-radius:9px; font-size:.92rem; font-weight:600; color:var(--ink); }
   .main .dd-panel a:hover { background:var(--accent-soft); color:var(--ink); }
@@ -665,7 +672,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .qi { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:16px; background:rgba(255,90,84,.16); color:#FF7A6E;
     transition:transform .5s cubic-bezier(.3,1.7,.5,1), background .25s, color .25s; }
   .qt { min-width:0; } .qt b { display:block; font-weight:700; font-size:1rem; line-height:1.2; }
-  .qt small, .qarr { display:none; }
+  .qt small, .qarr { display:none; } .qarr svg.i { display:block; }
   .qarr { color:#FF7A6E; font-size:18px; opacity:0; transform:translateX(-8px); transition:opacity .25s, transform .3s cubic-bezier(.2,.7,.2,1); }
   .qcard:hover .qin, .qcard:focus-visible .qin { transform:translateY(-3px); background:rgba(30,36,54,.82); box-shadow:0 18px 40px rgba(255,90,84,.24),0 4px 12px rgba(0,0,0,.4); }
   .qcard:hover .qin::before, .qcard:focus-visible .qin::before { opacity:1; }
@@ -683,8 +690,8 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   @media (max-width:640px) { .qgrid { gap:8px; } .qcard { flex:1 1 calc(50% - 4px); } .qin { width:100%; justify-content:flex-start; padding:10px 12px 10px 10px; } }
   @media (max-width:360px) { .qt b { font-size:.9rem; } .qin { gap:8px; } }
   @media (prefers-reduced-motion:reduce) { .qcard, .qin, .qi, .qarr { animation:none !important; transition:none !important; } }
-  .recent { margin:0 0 22px; }
-  .recent h3 { font:700 .78rem/1.2 var(--text); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .recent { margin:0 0 28px; }
+  .recent h3 { font:600 .9rem/1.2 var(--text); letter-spacing:0; color:var(--muted); margin-bottom:10px; }
   .rrow { display:flex; flex-wrap:wrap; gap:8px; }
   .hs-input input { padding-right:62px; }
   /* calmer while using a tool */
@@ -741,6 +748,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .lockline { display:flex; width:fit-content; align-items:center; gap:7px; margin:16px auto 0; padding:7px 13px; border-radius:999px; font-size:.9rem; font-weight:600; line-height:1.3;
     color:var(--ok); background:color-mix(in srgb,var(--ok) 11%,transparent); }
   .lockline svg { font-size:15px; }
+  @media (max-width:480px) { .lockline { font-size:.82rem; padding:7px 14px; gap:8px; } .lockline span { text-wrap:balance; } }
   .lockline.srv { color:var(--muted); background:var(--field); }
   .done .lockline { margin-top:10px; }
   /* tools grouped by category */
@@ -794,11 +802,12 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   /* done: tick and heading on one line */
   .dhead { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:4px; }
   .done .dhead .ok { width:48px; height:48px; margin:0; font-size:24px; flex:none; }
-  .done .dhead h2 { font-size:clamp(1.5rem,2.6vw,1.9rem); margin:0; }
-  .done .sum { margin-bottom:12px; }
-  .done .lockline { margin:0 auto 16px; }
-  .results { margin-bottom:18px; }
-  .next { margin-bottom:18px; }
+  .done .dhead h2 { font-size:clamp(1.6rem,3vw,2.1rem); margin:0; }
+  #tool:has(#s-done:not(.hidden)) .tv-head h1 { font-size:1.05rem; letter-spacing:0; color:var(--muted); }
+  .done .sum { margin:8px 0 14px; }
+  .done .lockline { margin:0 auto 24px; }
+  .results { margin-bottom:26px; }
+  .next { margin-bottom:26px; }
   /* before and after fits the screen */
   .cmpstage { width:min(100%, calc((100vh - 230px) * var(--ar, .75))); margin-inline:auto; }
   @media (min-width:980px) {
@@ -817,6 +826,15 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
 </div>
 <div id="curtain" aria-hidden="true">PDF Montage</div>
 <script>
+// Buttons that used to show a text arrow get the same drawn icons as the rest of the site.
+var FACES = { "←": "M19 12H5M11 6l-6 6 6 6", "→": "M5 12h14M13 6l6 6-6 6", "↑": "M12 19V5M6 11l6-6 6 6", "↓": "M12 5v14M6 13l6 6 6-6",
+  "↻": "M19 12a7 7 0 1 1-2.2-5.1L19 9M19 4v5h-5", "✕": "M6 6l12 12M18 6L6 18", "⠿": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" };
+function face(b, t) {
+  if (!FACES[t]) { b.textContent = t; return b; }
+  b.classList.add("ib");
+  b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"' + (t === "⠿" ? ' style="stroke-width:3"' : "") + '><path d="' + FACES[t] + '"/></svg>';
+  return b;
+}
 // The intro curtain plays once per visit, and never when a tool is opened directly.
 (function () {
   var path = location.protocol === "file:" ? "" : location.pathname.replace(/\/(index\.html)?$/, "");
@@ -1004,13 +1022,13 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
       <h2 id="doneTitle">Done</h2></div>
       <p class="sum" id="doneSum"></p>
       <p class="lockline" id="donelock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Made on this device. Nothing was uploaded.</span></p>
-      <div class="shrink" id="shrink" hidden><div class="sz"><b id="szb"></b><span aria-hidden="true">→</span><b id="sza"></b></div><div class="sbar" aria-hidden="true"><i id="sbar"></i></div><p id="szp"></p></div>
+      <div class="shrink" id="shrink" hidden><div class="sz"><b id="szb"></b><span aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><b id="sza"></b></div><div class="sbar" aria-hidden="true"><i id="sbar"></i></div><p id="szp"></p></div>
       <ul class="results" id="results"></ul>
       <div class="cmpv" id="cmpv" hidden></div>
       <div class="next hidden" id="next"><h3>Do more with this file</h3><div class="nrow" id="nrow"></div></div>
       <div class="acts"><button class="btn ghost" id="again">Start over</button><button class="btn ghost" id="edit">Change settings</button></div>
     </div>
-    <!-- Outside the stages so it also shows on the drop screen (e.g. "that isn't a PDF"). -->
+    <!-- Outside the stages so it also shows on the drop screen (e.g. "that isn’t a PDF"). -->
     <div id="msg" role="status" aria-live="polite"></div>
     <p class="note" id="foot"></p>
     <!-- Filled from guides.json: by the Worker for the tool at this address (so search engines read it), and by renderGuide() when you switch tools. -->
@@ -1038,7 +1056,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
 </footer>
 
 <div class="overlay hidden" id="pvov" role="dialog" aria-modal="true" aria-labelledby="pvt">
-  <div class="modal pvmodal"><div class="pvhead"><b id="pvt"></b><span class="pvnav"><button class="small" id="pvprev" type="button" aria-label="Previous page">←</button><span id="pvpg"></span><button class="small" id="pvnext" type="button" aria-label="Next page">→</button></span><button class="small" id="pvx" type="button" aria-label="Close preview">✕</button></div><div class="pvbody" id="pvbody"></div></div>
+  <div class="modal pvmodal"><div class="pvhead"><b id="pvt"></b><span class="pvnav"><button class="small ib" id="pvprev" type="button" aria-label="Previous page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="pvpg"></span><button class="small ib" id="pvnext" type="button" aria-label="Next page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span><button class="small ib" id="pvx" type="button" aria-label="Close preview"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pvbody" id="pvbody"></div></div>
 </div>
 <div class="overlay hidden" id="iosov" role="dialog" aria-modal="true" aria-labelledby="iost">
   <div class="modal keysmodal"><h2 id="iost">Install on iPhone or iPad</h2>
@@ -1074,7 +1092,7 @@ const SRI = {
   "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha256-qOKZGNCYsrBuEBK9rv+0rsBEXF1WVHCQI+C9H0QqgOg=",
 };
 const pinScript = (el, src) => { if (SRI[src]) { el.integrity = SRI[src]; el.crossOrigin = "anonymous"; } };
-const loadScript = (() => { const p = {}; return (src) => p[src] || (p[src] = new Promise((res, rej) => { const el = document.createElement("script"); pinScript(el, src); el.src = src; el.onload = res; el.onerror = () => { delete p[src]; el.remove(); rej(new Error("network: couldn't load " + src)); }; document.head.append(el); })); })();
+const loadScript = (() => { const p = {}; return (src) => p[src] || (p[src] = new Promise((res, rej) => { const el = document.createElement("script"); pinScript(el, src); el.src = src; el.onload = res; el.onerror = () => { delete p[src]; el.remove(); rej(new Error("network: couldn’t load " + src)); }; document.head.append(el); })); })();
 const needZip = () => window.JSZip ? Promise.resolve() : loadScript("lib/jszip.min.js?v=a67fe933b7");
 const needPdfJs = () => window.pdfjsLib ? Promise.resolve() : loadScript("lib/pdf.min.js?v=2d09621416").then(() => {
   // Over http(s) pdf.js gets a real worker; from file:// the worker code is already on the page.
@@ -1189,7 +1207,7 @@ async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
       if (/encrypt/i.test(e.message)) {
         throw new UserError("This PDF is password protected. Remove the password first.");
       }
-      throw new UserError("Couldn't read this PDF. The file may be damaged.");
+      throw new UserError("Couldn’t read this PDF. The file may be damaged.");
     }
   }
 
@@ -1204,7 +1222,7 @@ async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
       const t = part.trim();
       if (!t) continue;
       const m = t.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-      if (!m) throw new UserError(`"${t}" isn't a valid page range. Use something like 1-3, 5, 8-10.`);
+      if (!m) throw new UserError(`"${t}" isn’t a valid page range. Use something like 1-3, 5, 8-10.`);
       const a = +m[1];
       const b = m[2] ? +m[2] : a;
       if (a < 1 || b < a || b > total) {
@@ -1311,7 +1329,7 @@ async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
       try {
         img = im.type === "png" ? await out.embedPng(im.bytes) : await out.embedJpg(im.bytes);
       } catch {
-        throw new UserError("One of the images couldn't be read.");
+        throw new UserError("One of the images couldn’t be read.");
       }
       if (size === "fit") {
         const page = out.addPage([img.width + margin * 2, img.height + margin * 2]);
@@ -1580,13 +1598,13 @@ const Render = (() => {
   const T = PDFTools;
 
   async function openPdf(bytes) {
-    try { await needPdfJs(); } catch { throw new T.UserError("Couldn't load the PDF reader. Check your internet connection and try again."); }
+    try { await needPdfJs(); } catch { throw new T.UserError("Couldn’t load the PDF reader. Check your internet connection and try again."); }
     try {
       // pdf.js takes ownership of the buffer, so give it a copy
       return await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
     } catch (e) {
       if (e && e.name === "PasswordException") throw new T.UserError("This PDF is password protected. Remove the password first, then add it again.");
-      throw new T.UserError("Couldn't read this PDF. The file may be damaged, or it may not really be a PDF.");
+      throw new T.UserError("Couldn’t read this PDF. The file may be damaged, or it may not really be a PDF.");
     }
   }
 
@@ -1611,7 +1629,7 @@ const Render = (() => {
   }
 
   const toBlob = (canvas, type, q) =>
-    new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new T.UserError("Couldn't create the image. The page may be too large for this browser: try a lower resolution, or use a computer instead of a phone."))), type, q));
+    new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new T.UserError("Couldn’t create the image. The page may be too large for this browser: try a lower resolution, or use a computer instead of a phone."))), type, q));
   const blobBytes = async (b) => new Uint8Array(await b.arrayBuffer());
 
   // iPhone HEIC photos: Safari opens them natively; other browsers get a decoder downloaded on first use.
@@ -1621,19 +1639,19 @@ const Render = (() => {
     if (!window.heic2any) {
       await new Promise((res, rej) => {
         const s = document.createElement("script"); pinScript(s, HEIC_URL); s.src = HEIC_URL; s.onload = res;
-        s.onerror = () => rej(new T.UserError("Couldn't download the HEIC decoder. Check your internet connection."));
+        s.onerror = () => rej(new T.UserError("Couldn’t download the HEIC decoder. Check your internet connection."));
         document.head.appendChild(s);
       });
     }
     try { const b = await window.heic2any({ blob: file, toType: "image/png" }); return Array.isArray(b) ? b[0] : b; }
-    catch { throw new T.UserError(`Couldn't open "${file.name}". It may be damaged or not a real HEIC photo.`); }
+    catch { throw new T.UserError(`Couldn’t open "${file.name}". It may be damaged or not a real HEIC photo.`); }
   }
   async function loadBitmap(file) {
     try {
       return await createImageBitmap(file, { imageOrientation: "from-image" });
     } catch {
       if (isHeic(file)) return createImageBitmap(await heicToBlob(file));
-      throw new T.UserError(`Couldn't open "${file.name}" as an image.`);
+      throw new T.UserError(`Couldn’t open "${file.name}" as an image.`);
     }
   }
 
@@ -1744,7 +1762,7 @@ const Tools = (() => {
         Prog.xhr = x;
       }
       x.onload = () => res(x);
-      x.onerror = () => rej(new T.UserError("Can't reach the server. Is the run.bat window still open?"));
+      x.onerror = () => rej(new T.UserError("Can’t reach the server. Is the run.bat window still open?"));
       x.onabort = () => rej(new T.UserError("Cancelled."));
       x.send(fd);
     });
@@ -1820,7 +1838,7 @@ const Tools = (() => {
   const needsPassword = (e) => /password|encrypt/i.test((e && e.message) || "");
   async function cantoo() {
     try { return await needCantoo(); }
-    catch { throw new T.UserError("Couldn't load the PDF tools. Check your internet connection and try again."); }
+    catch { throw new T.UserError("Couldn’t load the PDF tools. Check your internet connection and try again."); }
   }
   async function protectPdf(bytes, password) {
     const L = await cantoo();
@@ -1828,7 +1846,7 @@ const Tools = (() => {
     try { doc = await L.PDFDocument.load(bytes, { password: "" }); } // "" also opens files that only have editing restrictions
     catch (e) {
       if (needsPassword(e)) throw new T.UserError("This PDF already has a password. Remove it with Unlock PDF first, then protect it again.");
-      throw new T.UserError("Couldn't read this PDF. Try Repair PDF first.");
+      throw new T.UserError("Couldn’t read this PDF. Try Repair PDF first.");
     }
     doc.encrypt({ userPassword: password, ownerPassword: password }); // AES-256
     return new Uint8Array(await doc.save());
@@ -1837,13 +1855,13 @@ const Tools = (() => {
     const L = await cantoo();
     let probe;
     try { probe = await L.PDFDocument.load(bytes, { ignoreEncryption: true }); }
-    catch { throw new T.UserError("Couldn't read this PDF. Try Repair PDF first."); }
-    if (!probe.isEncrypted) throw Object.assign(new T.UserError("This PDF has no password or restrictions, so there's nothing to remove."), { info: true });
+    catch { throw new T.UserError("Couldn’t read this PDF. Try Repair PDF first."); }
+    if (!probe.isEncrypted) throw Object.assign(new T.UserError("This PDF has no password or restrictions, so there’s nothing to remove."), { info: true });
     let doc;
     try { doc = await L.PDFDocument.load(bytes, { password }); }
     catch (e) {
-      if (!needsPassword(e)) throw new T.UserError("Couldn't read this PDF. Try Repair PDF first.");
-      throw new T.UserError(password ? "That password isn't right. Check it and try again (passwords are case-sensitive)." : "This PDF needs a password to open. Type it in the box above.");
+      if (!needsPassword(e)) throw new T.UserError("Couldn’t read this PDF. Try Repair PDF first.");
+      throw new T.UserError(password ? "That password isn’t right. Check it and try again (passwords are case-sensitive)." : "This PDF needs a password to open. Type it in the box above.");
     }
     ctx.note(password ? "Password removed." : "Editing restrictions removed.");
     return new Uint8Array(await doc.save());
@@ -1875,8 +1893,8 @@ const Tools = (() => {
         finally { check.destroy(); }
       }
     } catch (e) { if (needsPassword(e) && !viewer) throw new T.UserError("This PDF needs a password to open. Remove it with Unlock PDF first."); }
-    if (rebuilt) { if (viewer) viewer.destroy(); ctx.note("Rebuilt the file's structure. Text and images are kept."); return rebuilt; }
-    if (!viewer) throw new T.UserError("Couldn't recover this file. It's too damaged, or it isn't really a PDF.");
+    if (rebuilt) { if (viewer) viewer.destroy(); ctx.note("Rebuilt the file’s structure. Text and images are kept."); return rebuilt; }
+    if (!viewer) throw new T.UserError("Couldn’t recover this file. It’s too damaged, or it isn’t really a PDF.");
     const n = viewer.numPages, pages = [];
     let lost = 0;
     for (let i = 1; i <= n; i++) {
@@ -1888,8 +1906,8 @@ const Tools = (() => {
       } catch { lost++; }
     }
     viewer.destroy();
-    if (!pages.length) throw new T.UserError("Couldn't recover any pages from this file.");
-    ctx.note(`Recovered ${pages.length} of ${n} page${n === 1 ? "" : "s"} as pictures${lost ? ` (${lost} couldn't be read)` : ""}. To search or copy the text, run OCR PDF on the result.`);
+    if (!pages.length) throw new T.UserError("Couldn’t recover any pages from this file.");
+    ctx.note(`Recovered ${pages.length} of ${n} page${n === 1 ? "" : "s"} as pictures${lost ? ` (${lost} couldn’t be read)` : ""}. To search or copy the text, run OCR PDF on the result.`);
     return T.fromRasterPages(pages);
   }
 
@@ -1954,7 +1972,7 @@ const Tools = (() => {
     const note = document.createElement("span"); note.className = "pmnote";
     head.append(tog, note); box.append(head);
     if (!v._pmOn) { note.textContent = "Move, turn or delete single pages before merging."; return; }
-    if (total > 400) { note.textContent = "That's too many pages to show here (400 at most). Merge first, then use Organize PDF."; return; }
+    if (total > 400) { note.textContent = "That’s too many pages to show here (400 at most). Merge first, then use Organize PDF."; return; }
     if (!v._pm || v._pm.sig !== sig) v._pm = { sig, pages: fs.flatMap((f) => Array.from({ length: f.pages }, (_, i) => ({ fid: f.id, index: i, rotate: 0 }))) };
     const pages = v._pm.pages, byId = new Map(fs.map((f, k) => [f.id, { f, k }]));
     const reset = document.createElement("button"); reset.type = "button"; reset.className = "linkbtn"; reset.textContent = "Reset pages";
@@ -1976,7 +1994,7 @@ const Tools = (() => {
         const cap = document.createElement("figcaption"); cap.title = f.name;
         const dot = document.createElement("i"); dot.className = "pmdot"; cap.append(dot, `${f.name.replace(/\.pdf$/i, "").slice(0, 14)} · p${p.index + 1}`);
         const bar = document.createElement("div"); bar.className = "tbar";
-        const b = (t, label, fn, dis) => { const x = document.createElement("button"); x.type = "button"; x.className = "small"; x.textContent = t; x.setAttribute("aria-label", `${label}: ${f.name} page ${p.index + 1}`); x.disabled = !!dis; x.onclick = fn; return x; };
+        const b = (t, label, fn, dis) => { const x = document.createElement("button"); x.type = "button"; x.className = "small"; face(x, t); x.setAttribute("aria-label", `${label}: ${f.name} page ${p.index + 1}`); x.disabled = !!dis; x.onclick = fn; return x; };
         bar.append(
           b("←", "Move left", () => { [pages[pos - 1], pages[pos]] = [pages[pos], pages[pos - 1]]; draw(); }, pos === 0),
           b("→", "Move right", () => { [pages[pos + 1], pages[pos]] = [pages[pos], pages[pos + 1]]; draw(); }, pos === pages.length - 1),
@@ -2046,7 +2064,7 @@ const Tools = (() => {
   }
   // Small DOM helpers for the page widgets below
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const elBtn = (text, label, fn) => { const b = el("button", "small", text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+  const elBtn = (text, label, fn) => { const b = face(el("button", "small"), text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
   // One page cell for the click grids: a thumbnail button, its number, a tag and a "see it bigger" button.
   function pageCell(f, i, load, label, onClick) {
     const cell = el("div", "pg"), btn = el("button", "pgcut"); btn.type = "button"; btn.setAttribute("aria-label", label);
@@ -2186,7 +2204,7 @@ const Tools = (() => {
             paint(canvas); f._lvLast = { page, canvas };
           } finally { pdf.destroy(); }
           info.textContent = r.note || "This is how the page will come out. It changes as you change the options.";
-        } catch (e) { if (my === token) info.textContent = e instanceof T.UserError ? e.message : "Couldn't show the preview."; }
+        } catch (e) { if (my === token) info.textContent = e instanceof T.UserError ? e.message : "Couldn’t show the preview."; }
       }
       // Follow every option change (typing, radios, the position grid) while this preview is on screen.
       const key = () => JSON.stringify(Object.entries(v).filter(([k]) => !k.startsWith("_") || k === "_lvPage"));
@@ -2259,7 +2277,7 @@ const Tools = (() => {
         const cap = document.createElement("figcaption"); cap.textContent = `Page ${p.index + 1}`;
         const bar = document.createElement("div"); bar.className = "tbar";
         const b = (t, label, fn, dis) => {
-          const x = document.createElement("button"); x.className = "small"; x.textContent = t;
+          const x = document.createElement("button"); x.className = "small"; face(x, t);
           x.setAttribute("aria-label", `${label} page ${p.index + 1}`); x.disabled = !!dis; x.onclick = fn; return x;
         };
         bar.append(
@@ -2389,7 +2407,7 @@ const Tools = (() => {
     const p = v._place, clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
     const lab = document.createElement("span"); lab.className = "lbl"; lab.textContent = "Place it on the page";
-    const mkBtn = (text, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = text; b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+    const mkBtn = (text, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "small"; face(b, text); b.setAttribute("aria-label", label); b.onclick = fn; return b; };
     const nav = document.createElement("div"); nav.className = "edrow";
     const pg = document.createElement("span"); pg.className = "pg";
     const prev = mkBtn("←", "Previous page", () => go(-1)), next = mkBtn("→", "Next page", () => go(1));
@@ -2503,7 +2521,7 @@ const Tools = (() => {
     let view = null, drag = null, onlyKept = false;
 
     const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-    const mkBtn = (text, label, fn) => { const b = mk("button", "small", text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+    const mkBtn = (text, label, fn) => { const b = face(mk("button", "small"), text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
     const lab = mk("span", "lbl", "Drag the box over the part you want to keep");
     const tools = mk("div", "edrow croptools");
     const fitB = mkBtn("Fit to content", "Fit the box to the text and pictures on the page", () => { if (fit()) changed(); });
@@ -2562,7 +2580,7 @@ const Tools = (() => {
         const i = (y * W + x) * 4;
         if (d[i] < 235 || d[i + 1] < 235 || d[i + 2] < 235) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
-      if (x1 < 0) { info.textContent = "This page looks blank, so there's nothing to fit."; return false; }
+      if (x1 < 0) { info.textContent = "This page looks blank, so there’s nothing to fit."; return false; }
       const pad = 0.02;
       v._cbox = { l: clamp(x0 / W - pad, 0, 1), t: clamp(y0 / H - pad, 0, 1), r: clamp(1 - x1 / W - pad, 0, 1), b: clamp(1 - y1 / H - pad, 0, 1) };
       return true;
@@ -2713,7 +2731,7 @@ const Tools = (() => {
     let drag = null, onlyKept = false;
 
     const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-    const mkBtn = (text, label, fn) => { const b = mk("button", "small", text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+    const mkBtn = (text, label, fn) => { const b = face(mk("button", "small"), text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
     const lab = mk("span", "lbl", "Drag the box over the part you want to keep");
 
     // shape chips
@@ -2885,7 +2903,7 @@ const Tools = (() => {
     const pdf = f._pdf, items = v.items;
     const row = () => { const r = document.createElement("div"); r.className = "edrow"; return r; };
     const mkBtn = (text, fn, label) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = text;
+      const b = document.createElement("button"); b.type = "button"; b.className = "small"; face(b, text);
       if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b;
     };
     const cv = document.createElement("canvas"); cv.className = "edcanvas";
@@ -2943,7 +2961,7 @@ const Tools = (() => {
         items.push({ type: "text", page: v._pg, x: s[0], y: s[1], text, size: +v._size, color: v._color });
       } else {
         const r = rectOf(s, end);
-        if (r.w < 0.005 || r.h < 0.005) { draw(); return say("Drag to draw a box, don't just click."); }
+        if (r.w < 0.005 || r.h < 0.005) { draw(); return say("Drag to draw a box, don’t just click."); }
         if (v._mode === "image") {
           if (!v._img) { draw(); return say("Choose an image first."); }
           Object.assign(r, { img: v._img, _el: v._imgEl });
@@ -3002,7 +3020,7 @@ const Tools = (() => {
         fb.disabled = true; const hits = await findText(pdf, t); fb.disabled = false;
         items.push(...hits); draw();
         say(hits.length ? `Marked ${hits.length} match${hits.length === 1 ? "" : "es"} on ${new Set(hits.map((h) => h.page)).size} page(s). Check each page before saving.`
-          : `“${t}” wasn't found. Scanned pages have no text to search, so mark those by hand.`);
+          : `“${t}” wasn’t found. Scanned pages have no text to search, so mark those by hand.`);
       });
       q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fb.click(); } });
       s.append(q, fb); box.append(s);
@@ -3090,7 +3108,7 @@ const Tools = (() => {
     if (window.Tesseract) return window.Tesseract;
     await new Promise((res, rej) => {
       const s = document.createElement("script"); pinScript(s, TESS_URL); s.src = TESS_URL; s.onload = res;
-      s.onerror = () => rej(new T.UserError("Couldn't download the text-recognition engine. Check your internet connection."));
+      s.onerror = () => rej(new T.UserError("Couldn’t download the text-recognition engine. Check your internet connection."));
       document.head.appendChild(s);
     });
     return window.Tesseract;
@@ -4073,7 +4091,7 @@ const Tools = (() => {
     if (!v.steps) v.steps = loadSteps();
     const steps = v.steps;
     const changed = (redraw) => { saveSteps(steps); if (redraw) draw(); ctx.refresh(); };
-    const btn = (text, label, fn, dis) => { const b = document.createElement("button"); b.className = "small"; b.textContent = text; b.setAttribute("aria-label", label); b.disabled = !!dis; b.onclick = fn; return b; };
+    const btn = (text, label, fn, dis) => { const b = document.createElement("button"); b.className = "small"; face(b, text); b.setAttribute("aria-label", label); b.disabled = !!dis; b.onclick = fn; return b; };
 
     function field(t, o, s, i) {
       const vals = { ...stepDefaults(t), ...s.values };
@@ -4140,7 +4158,7 @@ const Tools = (() => {
   async function runWorkflow(files, o, ctx) {
     const steps = o.steps || [];
     const p = steps.findIndex((s) => s.key === "protect");
-    if (p > -1 && p !== steps.length - 1) throw new T.UserError("Put “Protect PDF” last. Once a PDF is locked, the other steps can't open it.");
+    if (p > -1 && p !== steps.length - 1) throw new T.UserError("Put “Protect PDF” last. Once a PDF is locked, the other steps can’t open it.");
     for (const [i, s] of steps.entries()) if (!stepReady(s)) throw new T.UserError(`Step ${i + 1} (${byKey(s.key).name}) needs its settings filled in.`);
     const out = [], skipped = [];
     for (const [fi, f] of files.entries()) {
@@ -4368,7 +4386,7 @@ const Tools = (() => {
         c.width = 0;
       } catch { skipped++; n--; }
     }
-    if (!out.length) throw new T.UserError(skipped ? "This PDF's images use a format that can't be extracted here." : "No images were found in this PDF. If it's a scan, use PDF to JPG instead to save whole pages.");
+    if (!out.length) throw new T.UserError(skipped ? "This PDF’s images use a format that can’t be extracted here." : "No images were found in this PDF. If it’s a scan, use PDF to JPG instead to save whole pages.");
     ctx.note(`Found ${out.length} image${out.length === 1 ? "" : "s"}. JPG photos are saved exactly as stored in the PDF.` + (skipped ? ` ${skipped} image${skipped === 1 ? "" : "s"} in unusual formats ${skipped === 1 ? "was" : "were"} skipped.` : ""));
     return out;
   }
@@ -4500,7 +4518,7 @@ const Tools = (() => {
       return await doc.save();
     } catch (e) {
       if (!encodingError(e)) throw e;
-      if (flatten) throw new T.UserError("Some answers use letters (like Urdu or Arabic) that this PDF's form font can't draw, so they can't be locked. Choose “Keep editable” instead.");
+      if (flatten) throw new T.UserError("Some answers use letters (like Urdu or Arabic) that this PDF’s form font can’t draw, so they can’t be locked. Choose “Keep editable” instead.");
       form.acroForm.dict.set(L.PDFName.of("NeedAppearances"), L.PDFBool.True); // ask the PDF reader to draw the answers itself
       return doc.save({ updateFieldAppearances: false });
     }
@@ -4559,7 +4577,7 @@ const Tools = (() => {
     const bytes = f.bytes || new Uint8Array(await f.file.arrayBuffer());
     const pages = await pageTexts(bytes, ctx);
     const chars = pages.join("").replace(/--- Page \d+ ---|\s/g, "").length;
-    if (chars < 20 * Math.min(pages.length, 5)) throw new T.UserError("This PDF has almost no text to read. If it's a scan (photos of paper), run OCR PDF first, then try again.");
+    if (chars < 20 * Math.min(pages.length, 5)) throw new T.UserError("This PDF has almost no text to read. If it’s a scan (photos of paper), run OCR PDF first, then try again.");
     return pages;
   }
   async function aiSummaryText(f, o, ctx) {
@@ -4643,11 +4661,12 @@ const Tools = (() => {
       v.textChars = v.text.replace(/--- Page \d+ ---|\s/g, "").length;
     }
     const intro = document.createElement("p"); intro.className = "hint";
-    if (v.textChars < 20) { intro.textContent = "This PDF has no text to read. If it's a scan, run OCR PDF on it first, then open it here again."; box.append(intro); return; }
+    if (v.textChars < 20) { intro.textContent = "This PDF has no text to read. If it’s a scan, run OCR PDF on it first, then open it here again."; box.append(intro); return; }
     if (v.text.length > 400000) { intro.textContent = "This document is too long to chat about in one go. Use Split PDF and ask about one part at a time."; box.append(intro); return; }
-    intro.textContent = `Ask anything about “${f.name}”. Answers come from the document; check anything important.`;
+    intro.style.marginBottom = "10px"; intro.textContent = `Ask anything about “${f.name}”. Answers come from the document; check anything important.`;
     const log = document.createElement("div"); log.className = "chatlog"; log.setAttribute("aria-live", "polite");
-    const bubble = (role, text) => { const d = document.createElement("div"); d.className = "msg " + role; d.dir = "auto"; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; };
+    const empty = document.createElement("p"); empty.className = "chatempty"; empty.textContent = "Your questions and the answers will show here."; log.append(empty);
+    const bubble = (role, text) => { empty.remove(); const d = document.createElement("div"); d.className = "msg " + role; d.dir = "auto"; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; };
     for (const t of v.history) bubble(t.role === "user" ? "me" : "ai", t.content);
     const chips = document.createElement("div"); chips.className = "edrow";
     const form = document.createElement("form"); form.className = "chatin";
@@ -4675,8 +4694,8 @@ const Tools = (() => {
     q.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q.value); } };
     box.append(intro, log, chips, form);
     if (chatInfo && chatInfo.freeTier) {
-      const w = document.createElement("p"); w.className = "hint";
-      w.textContent = "This chat uses Google Gemini's free service. Google may use what you send to improve its products, and people at Google may read it. Don't use it for private documents.";
+      const w = document.createElement("p"); w.className = "hint"; w.style.marginTop = "10px";
+      w.textContent = "This chat uses Google Gemini’s free service. Google may use what you send to improve its products, and people at Google may read it. Don’t use it for private documents.";
       box.append(w);
     }
   }
@@ -4737,7 +4756,7 @@ const Tools = (() => {
       run: async ([f], o) => [{ name: `${base(f.name)}-organized.pdf`, bytes: await T.organize(f.bytes, o.pages), mime: MIME.pdf }] },
 
     { key: "remove", group: "Organize", name: "Remove pages", title: "Remove pages", kind: "pdf", button: "Remove pages",
-      blurb: "Delete pages you don't want and keep the rest, or let it find and remove blank pages for you.",
+      blurb: "Delete pages you don’t want and keep the rest, or let it find and remove blank pages for you.",
       opts: [
         { id: "mode", type: "radio", label: "Remove", value: "pick", choices: [["pick", "Pages I choose"], ["blank", "Blank pages (found automatically)"]] },
         { ...pagesOpt("Pages to remove", "Click pages below, or type them: 2, 4-6"), showIf: (o) => o.mode !== "blank" },
@@ -4841,7 +4860,7 @@ const Tools = (() => {
       opts: [
         { id: "level", type: "radio", label: "Compression level", value: "light", choices: [
           ["light", "Light", "Keeps text sharp and selectable. Saves a little."],
-          ["strong", "Strong", "Much smaller. Pages become images, so text can't be selected."],
+          ["strong", "Strong", "Much smaller. Pages become images, so text can’t be selected."],
           ["extreme", "Extreme", "Smallest file, lower image quality. Pages become images."]] },
       ],
       run: async ([f], o, ctx) => {
@@ -4863,7 +4882,7 @@ const Tools = (() => {
         if (out.length >= orig * 0.98) {
           const light = (o.level || "light") === "light";
           const e = new T.UserError(light
-            ? "This PDF is already compact, so Light can't make it smaller. Strong can, but it turns pages into pictures, so the text can no longer be selected or searched."
+            ? "This PDF is already compact, so Light can’t make it smaller. Strong can, but it turns pages into pictures, so the text can no longer be selected or searched."
             : "This PDF is already small. Compressing it more would not make it smaller.");
           e.info = true;
           if (light) e.retry = { label: "Try Strong", set: { level: "strong" } };
@@ -4874,7 +4893,7 @@ const Tools = (() => {
       } },
 
     { key: "repair", group: "Optimize", name: "Repair PDF", title: "Repair a damaged PDF", kind: "pdf", inspect: false, button: "Repair",
-      blurb: "Try to recover a PDF that won't open or shows errors. Works for broken structure; it can't bring back missing data.",
+      blurb: "Try to recover a PDF that won’t open or shows errors. Works for broken structure; it can’t bring back missing data.",
       run: async ([f], o, ctx) => [{ name: `${base(f.name)}-repaired.pdf`, bytes: await repairPdf(new Uint8Array(await f.file.arrayBuffer()), ctx), mime: MIME.pdf }] },
 
     { key: "ocr", group: "Optimize", name: "OCR PDF", title: "Make a scanned PDF searchable", kind: "pdf", button: "Recognize text",
@@ -4905,20 +4924,20 @@ const Tools = (() => {
       } },
 
     { key: "word2pdf", group: "Convert to PDF", name: "Word to PDF", title: "Word to PDF", kind: "word", multi: true, min: 1, button: "Convert",
-      blurb: "Turn .docx files into PDFs in your browser. Each page is saved as an image, so the text can't be selected or searched.",
+      blurb: "Turn .docx files into PDFs in your browser. Each page is saved as an image, so the text can’t be selected or searched.",
       run: async (files, o, ctx) => {
         const out = [], srvConvert = SRV_OPS.includes("convert");
         for (const [i, f] of files.entries()) {
           const of = files.length > 1 ? ` (file ${i + 1} of ${files.length})` : "";
           ctx.progress(`Opening ${f.name}…`);
           if (srvConvert) { out.push({ name: base(f.name) + ".pdf", bytes: await serverCall("convert", f.file), mime: MIME.pdf }); continue; }
-          if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn't a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
+          if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn’t a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
           let r;
           try { r = await docxToPdf(f.file, (p, n) => ctx.progress(`Drawing page ${p + 1} of ${n}${of}…`)); }
           catch (e) {
             if (e instanceof T.UserError || e.constructor.name === "Cancelled") throw e;
-            if (/network/.test(e.message)) throw new T.UserError("Couldn't download the Word converter. Check your internet connection and try again.");
-            throw new T.UserError(`Couldn't read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
+            if (/network/.test(e.message)) throw new T.UserError("Couldn’t download the Word converter. Check your internet connection and try again.");
+            throw new T.UserError(`Couldn’t read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
           }
           out.push({ name: base(f.name) + ".pdf", bytes: r.bytes, mime: MIME.pdf });
         }
@@ -4926,7 +4945,7 @@ const Tools = (() => {
       } },
 
     { key: "ppt2pdf", group: "Convert to PDF", name: "PowerPoint to PDF", title: "PowerPoint to PDF", kind: "ppt", server: true, multi: true, min: 1, button: "Convert",
-      blurb: "Turn .pptx and .ppt slideshows into PDFs. Animations and transitions don't carry over.",
+      blurb: "Turn .pptx and .ppt slideshows into PDFs. Animations and transitions don’t carry over.",
       run: async (files, o, ctx) => { const out = []; for (const [i, f] of files.entries()) { ctx.progress(`Converting ${i + 1} of ${files.length}…`); out.push({ name: base(f.name) + ".pdf", bytes: await serverCall("convert", f.file), mime: MIME.pdf }); } return out; } },
 
     { key: "excel2pdf", group: "Convert to PDF", name: "Excel to PDF", title: "Excel to PDF", kind: "excel", server: true, multi: true, min: 1, button: "Convert",
@@ -4934,7 +4953,7 @@ const Tools = (() => {
       run: async (files, o, ctx) => { const out = []; for (const [i, f] of files.entries()) { ctx.progress(`Converting ${i + 1} of ${files.length}…`); out.push({ name: base(f.name) + ".pdf", bytes: await serverCall("convert", f.file), mime: MIME.pdf }); } return out; } },
 
     { key: "html2pdf", group: "Convert to PDF", name: "HTML to PDF", title: "Web page to PDF", kind: "html", server: true, url: true, button: "Convert",
-      blurb: "Save a web page as a PDF. Paste its address or upload an .html file. Pages behind a login can't be reached.",
+      blurb: "Save a web page as a PDF. Paste its address or upload an .html file. Pages behind a login can’t be reached.",
       run: async ([f]) => [{ name: (f.url ? new URL(f.url).hostname : base(f.name)) + ".pdf",
         bytes: f.url ? await serverCall("html", null, { url: f.url }) : await serverCall("html", f.file), mime: MIME.pdf }] },
 
@@ -4979,14 +4998,14 @@ const Tools = (() => {
       run: async ([f]) => [{ name: base(f.name) + ".xlsx", bytes: await serverCall("to-xlsx", f.file), mime: MIME.xlsx }] },
 
     { key: "pdf2ppt", group: "Convert from PDF", name: "PDF to PowerPoint", title: "PDF to PowerPoint", kind: "pdf", button: "Convert",
-      blurb: "Each page becomes a slide. The slides are pictures of your pages, so the text can't be edited.",
+      blurb: "Each page becomes a slide. The slides are pictures of your pages, so the text can’t be edited.",
       run: async ([f], o, ctx) => [{ name: base(f.name) + ".pptx", bytes: await pdfToPptx(f.bytes, ctx), mime: MIME.pptx }] },
 
     { key: "word2jpg", group: "Convert from PDF", name: "Word to JPG", title: "Word to JPG", kind: "word", button: "Convert",
       blurb: "Turn each page of a .docx Word document into a JPG image, in your browser.",
       opts: [{ id: "dpi", type: "radio", label: "Quality", value: "150", choices: [["96", "Screen"], ["150", "Good"], ["300", "Print"]] }],
       run: async ([f], o, ctx) => {
-        if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn't a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
+        if (!/\.docx$/i.test(f.name)) throw new T.UserError(`"${f.name}" isn’t a .docx file. Open it in Word and use File › Save As › Word Document (.docx), then try again.`);
         ctx.progress(`Opening ${f.name}…`);
         const out = [];
         try {
@@ -4997,8 +5016,8 @@ const Tools = (() => {
           } });
         } catch (e) {
           if (e instanceof T.UserError || e.constructor.name === "Cancelled") throw e;
-          if (/network/.test(e.message)) throw new T.UserError("Couldn't download the Word converter. Check your internet connection and try again.");
-          throw new T.UserError(`Couldn't read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
+          if (/network/.test(e.message)) throw new T.UserError("Couldn’t download the Word converter. Check your internet connection and try again.");
+          throw new T.UserError(`Couldn’t read "${f.name}". It may be damaged, password-protected or not a real Word file.`);
         }
         return out;
       } },
@@ -5079,7 +5098,7 @@ const Tools = (() => {
             }
             scale *= 0.85;
           }
-          if (!best) throw new T.UserError(`Couldn't get "${f.name}" that small. Try a bigger limit.`);
+          if (!best) throw new T.UserError(`Couldn’t get "${f.name}" that small. Try a bigger limit.`);
           out.push({ name: base(f.name) + "-resized.jpg", blob: best, mime: MIME.jpg });
         }
         return out;
@@ -5124,7 +5143,7 @@ const Tools = (() => {
         const u16 = new Uint8Array(2 + text.length * 2); u16[0] = 0xFF; u16[1] = 0xFE; // UTF-16 with BOM keeps the control codes intact
         for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); u16[2 + i * 2] = c & 255; u16[3 + i * 2] = c >> 8; }
         if (unknown.length) ctx.note(`These characters have no InPage equivalent and were left as they are: ${unknown.join(" ")}`);
-        return [{ node: textResult(text, false, "Now open InPage and press Ctrl+V. It looks like random symbols here; that's normal.") },
+        return [{ node: textResult(text, false, "Now open InPage and press Ctrl+V. It looks like random symbols here; that’s normal.") },
           { name: "inpage-text.txt", bytes: u16, mime: "text/plain" }];
       } },
 
@@ -5159,13 +5178,13 @@ const Tools = (() => {
       run: async ([f], o) => [{ name: `${base(f.name)}-watermarked.pdf`, bytes: await watermarkBytes(f.bytes, o), mime: MIME.pdf }] },
 
     { key: "protect", group: "Edit & security", name: "Protect PDF", title: "Password-protect a PDF", kind: "pdf", inspect: false, button: "Protect",
-      blurb: "Lock a PDF with a password (AES-256). Anyone opening it will need the password, and you can't recover it if you forget it.",
+      blurb: "Lock a PDF with a password (AES-256). Anyone opening it will need the password, and you can’t recover it if you forget it.",
       opts: [{ id: "password", type: "text", label: "Password", placeholder: "Choose a password", secret: true }],
       ready: (files, o) => !!o.password,
       run: async ([f], o) => [{ name: `${base(f.name)}-protected.pdf`, bytes: await protectPdf(new Uint8Array(await f.file.arrayBuffer()), o.password), mime: MIME.pdf }] },
 
     { key: "unlock", group: "Edit & security", name: "Unlock PDF", title: "Unlock a PDF", kind: "pdf", inspect: false, button: "Unlock",
-      blurb: "Remove the password from a PDF. You need to know the password; this can't crack one.",
+      blurb: "Remove the password from a PDF. You need to know the password; this can’t crack one.",
       opts: [{ id: "password", type: "text", label: "Current password", placeholder: "Leave empty if it only has editing restrictions", secret: true }],
       run: async ([f], o, ctx) => [{ name: `${base(f.name)}-unlocked.pdf`, bytes: await unlockPdf(new Uint8Array(await f.file.arrayBuffer()), o.password || "", ctx), mime: MIME.pdf }] },
 
@@ -5208,7 +5227,7 @@ const Tools = (() => {
       run: async ([f], o) => [{ name: `${base(f.name)}-edited.pdf`, bytes: await applyEdits(f.bytes, o.items), mime: MIME.pdf }] },
 
     { key: "redact", group: "Edit & security", name: "Redact PDF", title: "Redact a PDF", kind: "pdf", button: "Redact",
-      blurb: "Permanently black out names, numbers or anything else. Redacted pages are flattened, so the hidden text can't be copied back out.",
+      blurb: "Permanently black out names, numbers or anything else. Redacted pages are flattened, so the hidden text can’t be copied back out.",
       opts: [{ id: "_redact", type: "custom", render: (box, ctx) => pageEditor(box, ctx, "redact") }],
       ready: (files, o) => !!(o.items && o.items.length),
       run: async ([f], o, ctx) => {
@@ -5261,7 +5280,7 @@ const Tools = (() => {
         if (o.mode === "all") {
           let bytes = await rasterize(f.bytes, 170, 0.88, false, ctx, "Flattening");
           if (o.info === "yes") bytes = await stripInfo(bytes);
-          ctx.note("Every page is now a flat picture. Text can't be selected; run OCR PDF if you need it searchable.");
+          ctx.note("Every page is now a flat picture. Text can’t be selected; run OCR PDF if you need it searchable.");
           return [{ name: `${base(f.name)}-flat.pdf`, bytes, mime: MIME.pdf }];
         }
         const { bytes, count, removed } = await flattenForms(f.bytes, { comments: o.comments === "yes", info: o.info === "yes" });
@@ -5279,7 +5298,7 @@ const Tools = (() => {
       blurb: "Get the key points, dates and action items of a long PDF in seconds. Scanned pages (photos of paper) need OCR PDF first.",
       opts: [
         { id: "length", type: "radio", label: "Length", value: "short", choices: [["short", "Short"], ["long", "Detailed"]] },
-        { id: "lang", type: "select", label: "Write the summary in", value: "", choices: [["", "The document's language"], ...LANGS.map((l) => [l, l])] },
+        { id: "lang", type: "select", label: "Write the summary in", value: "", choices: [["", "The document’s language"], ...LANGS.map((l) => [l, l])] },
       ],
       run: async ([f], o, ctx) => {
         ctx.progress("Reading the document… this can take a minute.");
@@ -5819,11 +5838,11 @@ function select(key) {
   if (t.kind === "pdf") needPdfJs().catch(() => {});
   $("addmore").classList.toggle("hidden", !t.multi);
   $("foot").textContent = t.chat
-    ? `This tool reads the text of your PDF in your browser and sends it, with your questions, to ${CHAT && CHAT.provider === "gemini" ? "Google Gemini" : "Claude (Anthropic's AI)"} through the server. PDF Montage doesn't keep a copy, but ${CHAT && CHAT.provider === "gemini" ? "Google's" : "Anthropic's"} terms apply to what the AI receives.`
+    ? `This tool reads the text of your PDF in your browser and sends it, with your questions, to ${CHAT && CHAT.provider === "gemini" ? "Google Gemini" : "Claude (Anthropic’s AI)"} through the server. PDF Montage doesn’t keep a copy, but ${CHAT && CHAT.provider === "gemini" ? "Google’s" : "Anthropic’s"} terms apply to what the AI receives.`
     : t.ai && !SRV_OPS.includes(SERVER_OP[t.key][0])
-    ? "This tool reads the text of your PDF in your browser and sends only the text to Google Gemini through the server. PDF Montage doesn't keep a copy, but Google's terms apply to what the AI receives."
+    ? "This tool reads the text of your PDF in your browser and sends only the text to Google Gemini through the server. PDF Montage doesn’t keep a copy, but Google’s terms apply to what the AI receives."
     : t.ai
-    ? "This tool sends your file to the server, which passes it to Claude (Anthropic's AI) to read, then deletes it."
+    ? "This tool sends your file to the server, which passes it to Claude (Anthropic’s AI) to read, then deletes it."
     : t.server
     ? "This tool sends your file to the server, which deletes it right after."
     : t.textOnly
@@ -5872,7 +5891,7 @@ const NEEDS_NET = new Set(["ocr", "jpg2word", "scan", "heic2jpg", "word2pdf"]); 
 function setLock(t) {
   if (!t) return;
   const local = !(t.chat || t.ai || t.server), off = !navigator.onLine, net = !local || NEEDS_NET.has(t.key);
-  $("droplockt").textContent = off ? (net ? "You're offline. This tool may need the internet." : "You're offline. This tool still works.")
+  $("droplockt").textContent = off ? (net ? "You’re offline. This tool may need the internet." : "You’re offline. This tool still works.")
     : local ? "Stays on this device. Nothing is uploaded." : t.chat || t.ai ? "Read by an AI through our server. Details below." : "Sent to our server, deleted right after.";
   $("droplock").classList.toggle("srv", !local || (off && net));
   $("offnote").hidden = off || net || !("serviceWorker" in navigator) || location.protocol === "file:";
@@ -5898,7 +5917,7 @@ function renderHelp(t) {
   qs.push(["Are my files uploaded?", $("foot").textContent]);
   if (!t.textOnly) qs.push(["Is there a size limit?", t.server || t.ai || t.chat
     ? "Very large files take longer to send and may be refused by the server. If that happens, try a smaller file, or compress it first."
-    : "There's no fixed limit. The work happens on your device, so very large files (hundreds of MB) can be slow or run out of memory, especially on a phone."]);
+    : "There’s no fixed limit. The work happens on your device, so very large files (hundreds of MB) can be slow or run out of memory, especially on a phone."]);
   const box = $("tfaqlist"); box.replaceChildren();
   for (const [q, a] of qs) {
     const d = document.createElement("details"), sm = document.createElement("summary"), p = document.createElement("p");
@@ -5924,7 +5943,7 @@ $("urlrow").addEventListener("submit", (e) => {
   e.preventDefault();
   let u = $("urlin").value.trim(); if (!u) return;
   if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-  let host; try { host = new URL(u).hostname; } catch { return setMsg("That doesn't look like a web address.", true); }
+  let host; try { host = new URL(u).hostname; } catch { return setMsg("That doesn’t look like a web address.", true); }
   clearResults(); showingDone = false; setMsg("");
   files = [{ id: nextId++, name: host, size: 0, url: u, file: null, loading: false }];
   renderFiles(); renderOpts(); refresh();
@@ -5945,7 +5964,7 @@ async function addFiles(list) {
   const bad = incoming.filter((f) => !k.test(f));
   incoming = incoming.filter(k.test);
   let warn = "";
-  if (bad.length) warn = bad.length === 1 ? `“${bad[0].name}” wasn't added because it isn't ${k.what}.` : `${bad.length} files weren't added because they aren't ${k.label} files.`;
+  if (bad.length) warn = bad.length === 1 ? `“${bad[0].name}” wasn’t added because it isn’t ${k.what}.` : `${bad.length} files weren’t added because they aren’t ${k.label} files.`;
   if (!t.multi) { incoming = incoming.slice(0, 1); files = []; }
   if (t.max && files.length + incoming.length > t.max) {
     incoming = incoming.slice(0, t.max - files.length);
@@ -5974,8 +5993,8 @@ async function addFiles(list) {
       if (t.prepare) await t.prepare(entry);
     } catch (err) {
       const heic = t.kind === "image" && (/\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type));
-      entry.problem = heic && !(err instanceof T.UserError) ? "This HEIC photo couldn't be opened. Export or share it as JPG first."
-        : err instanceof T.UserError ? err.message.replace(/Couldn't open "[^"]*"/, "Couldn't open this file") : `Couldn't read this file. It may be damaged, or it may not really be ${k.what}.`;
+      entry.problem = heic && !(err instanceof T.UserError) ? "This HEIC photo couldn’t be opened. Export or share it as JPG first."
+        : err instanceof T.UserError ? err.message.replace(/Couldn't open "[^"]*"/, "Couldn't open this file") : `Couldn’t read this file. It may be damaged, or it may not really be ${k.what}.`;
       if (!heic && /password/i.test(entry.problem) && t.inspect !== false) {
         entry.problem = "This PDF is password protected. " + (TOOLS.unlock ? "Remove it with the Unlock PDF tool, then add the file again." : "Remove the password, then add the file again.");
       }
@@ -6043,7 +6062,7 @@ function renderFiles() {
     meta.textContent = metaText(f); if (f.problem) meta.classList.add("bad");
     const tools = document.createElement("span"); tools.className = "tools";
     const btn = (label, aria, fn, dis) => {
-      const b = document.createElement("button"); b.className = "small"; b.textContent = label;
+      const b = document.createElement("button"); b.className = "small"; face(b, label);
       b.setAttribute("aria-label", aria + " " + f.name); b.disabled = !!dis; b.onclick = fn; return b;
     };
     if (t.multi && !t.batch && files.length > 1) {
@@ -6169,7 +6188,7 @@ function suggestFor(list) {
   if (!keys.length) keys = pref.filter((k) => TOOLS[k]);
   keys = keys.slice(0, 6);
   const n = use.length, other = list.length - n;
-  $("dropsum").textContent = !n ? "These files aren't PDFs or images. Pick a tool from the list to see what it takes."
+  $("dropsum").textContent = !n ? "These files aren’t PDFs or images. Pick a tool from the list to see what it takes."
     : `${n} ${kind === "pdf" ? "PDF" : kind === "image" ? "image" : "file"}${n === 1 ? "" : "s"}: ${use.slice(0, 2).map((f) => f.name).join(", ")}${n > 2 ? ` and ${n - 2} more` : ""}.${other ? ` ${other} other file${other === 1 ? "" : "s"} will be left out.` : ""}`;
   const box = $("sugg"); box.replaceChildren(); box.hidden = !keys.length;
   for (const k of keys) {
@@ -6263,7 +6282,7 @@ async function openPreview(src, page = 1) {
     }
     await showPv();
   } catch {
-    if (pv === me) { const e = document.createElement("p"); e.className = "hint"; e.textContent = "Couldn't show a preview of this file."; $("pvbody").replaceChildren(e); }
+    if (pv === me) { const e = document.createElement("p"); e.className = "hint"; e.textContent = "Couldn’t show a preview of this file."; $("pvbody").replaceChildren(e); }
   }
 }
 window.openPreview = openPreview;
@@ -6334,7 +6353,7 @@ function renderOpts() {
     const wrap = document.createElement("div");
     if (o.type === "custom") {
       box.appendChild(wrap);
-      Promise.resolve(o.render(wrap, ctx)).catch((e) => setMsg(e instanceof T.UserError ? e.message : "Couldn't show this preview.", true));
+      Promise.resolve(o.render(wrap, ctx)).catch((e) => setMsg(e instanceof T.UserError ? e.message : "Couldn’t show this preview.", true));
       continue;
     }
     if (o.type === "radio") {
@@ -6629,7 +6648,7 @@ $("run").onclick = async () => {
     const em = String((err && err.message) || "");
     setMsg(err instanceof T.UserError ? err.message
       : err instanceof RangeError || /memory|allocation|too large/i.test(em) ? "Your browser ran out of memory on this file. Try a smaller file, split it first, or use a computer instead of a phone."
-      : err instanceof TypeError && /fetch|network/i.test(em) ? "Couldn't reach the server. Check your internet connection and try again."
+      : err instanceof TypeError && /fetch|network/i.test(em) ? "Couldn’t reach the server. Check your internet connection and try again."
       : "Something went wrong with this file. Try again, or try a different file.", !(err && err.info));
     if (err && err.retry) {
       const b = document.createElement("button"); b.type = "button"; b.className = "small msgact"; b.textContent = err.retry.label;
@@ -6684,7 +6703,7 @@ function fileRow(r, b, url) {
     sh.onclick = async () => { // built synchronously so the tap still counts as the user's action
       const f = new File([b], a.download, { type: b.type || "application/octet-stream" });
       try { if (!navigator.canShare({ files: [f] })) throw new Error("type"); await navigator.share({ files: [f] }); downloaded = true; }
-      catch (e) { if (e && e.name === "AbortError") return; setMsg("This browser can't share that file. Use Download instead.", true); }
+      catch (e) { if (e && e.name === "AbortError") return; setMsg("This browser can’t share that file. Use Download instead.", true); }
     };
     acts.insertBefore(sh, a);
   }
@@ -6695,7 +6714,7 @@ function fileRow(r, b, url) {
       c.getContext("2d").drawImage(bm, 0, 0); bm.close(); return new Promise((res) => c.toBlob(res, "image/png")); };
     cp.onclick = async () => {
       try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png() })]); cp.textContent = "Copied"; }
-      catch { cp.textContent = "Can't copy here"; }
+      catch { cp.textContent = "Can’t copy here"; }
       setTimeout(() => { cp.textContent = "Copy"; }, 1800);
     };
     acts.prepend(cp);
@@ -6809,12 +6828,12 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
   const QSUB = { merge: "Combine files into one", compress: "Make it smaller", split: "Pull pages apart", sign: "Add your signature", edit: "Add text and images", pdf2jpg: "Pages to pictures", images: "Photos into a PDF", rotate: "Turn pages around" };
   ["merge", "compress", "split", "sign"].filter((k) => TOOLS[k]).forEach((k, i) => {
     const a = document.createElement("a"); a.className = "qcard" + (i === 0 ? " main" : ""); a.href = toolHref(k); a.style.setProperty("--q", i);
-    a.innerHTML = `<span class="qin"><span class="qi" aria-hidden="true">${svg(ICON_BY_KEY[k])}</span><span class="qt"><b></b><small></small></span><span class="qarr" aria-hidden="true">→</span></span>`;
+    a.innerHTML = `<span class="qin"><span class="qi" aria-hidden="true">${svg(ICON_BY_KEY[k])}</span><span class="qt"><b></b><small></small></span><span class="qarr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>`;
     a.querySelector("b").textContent = TOOLS[k].name; a.querySelector("small").textContent = QSUB[k];
     $("quick").append(a);
   });
   { const a = document.createElement("a"); a.className = "qcard qall"; a.href = "#tools"; a.style.setProperty("--q", 4);
-    a.innerHTML = '<span class="qin"><span class="qt"><b></b></span><span class="qarr" aria-hidden="true">→</span></span>';
+    a.innerHTML = '<span class="qin"><span class="qt"><b></b></span><span class="qarr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>';
     a.querySelector("b").textContent = "All " + LIST.length + " tools"; $("quick").append(a); }
   const kbd = document.querySelector(".hs-kbd"); if (kbd) kbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || "") ? "⌘K" : "Ctrl K";
   const srvTools = LIST.filter((t) => t.server);
