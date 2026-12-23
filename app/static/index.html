@@ -366,31 +366,6 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .rvin { animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:var(--d,0ms); }
   .card.rvin, .sechead.rvin, .feat.rvin { opacity:1; }
 
-  /* tour slideshow */
-  .tour { padding:84px 0; border-bottom:1px solid var(--line); }
-  .tour-grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:36px; align-items:stretch; }
-  .steps { display:grid; gap:12px; align-content:start; }
-  .steps button { display:grid; grid-template-columns:auto 1fr; gap:14px; text-align:left; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--panel); position:relative; overflow:hidden; transition:border-color .15s, transform .15s; }
-  .steps button:hover { transform:translateY(-2px); border-color:var(--accent); }
-  .steps button b { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--field); font-family:var(--display); }
-  .steps button strong { display:block; font-family:var(--display); font-size:1.12rem; } .steps button small { color:var(--muted); font-size:.9rem; }
-  .steps button[aria-selected="true"] { border-color:var(--accent); } .steps button[aria-selected="true"] b { background:var(--accent); color:var(--accent-ink); }
-  .stage-tour { position:relative; min-height:380px; background:var(--field); border:1px solid var(--line); border-radius:14px; padding:26px; display:grid; align-items:center; overflow:hidden; touch-action:pan-y; }
-  .slide { animation:slidein .5s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes slidein { from { opacity:0; transform:translateX(calc(var(--dir,1) * 40px)); } to { opacity:1; transform:none; } }
-  .mock { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; max-width:480px; margin:0 auto; display:grid; gap:10px; }
-  .dz { border:2px dashed var(--line); border-radius:14px; padding:14px; display:grid; gap:10px; }
-  .slide .row { animation:fly .6s cubic-bezier(.2,.7,.2,1) backwards; } .slide .row:nth-child(2) { animation-delay:.15s; } .slide .row:nth-child(3) { animation-delay:.3s; }
-  @keyframes fly { from { opacity:0; transform:translateX(70px); } to { opacity:1; transform:none; } }
-  .opt { display:flex; flex-wrap:wrap; gap:8px; } .opt span { padding:9px 14px; border:1px solid var(--line); border-radius:999px; font-weight:600; font-size:.9rem; }
-  .opt span.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-  .track { height:10px; border-radius:5px; background:var(--line); overflow:hidden; } .track i { display:block; height:100%; width:68%; background:var(--accent); border-radius:5px; animation:fill 1s .2s cubic-bezier(.2,.7,.2,1) backwards; }
-  @keyframes fill { from { width:0; } }
-  .okc { width:64px; height:64px; border-radius:50%; margin:0 auto; display:grid; place-items:center; font-size:30px; background:color-mix(in srgb,var(--ok) 18%,transparent); color:var(--ok); animation:pop .6s cubic-bezier(.3,1.6,.5,1) backwards; }
-  .okc svg { stroke-width:3; } @keyframes pop { from { transform:scale(0); } }
-  .pulse { animation:ring 1.6s 2 .6s; } @keyframes ring { 0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent); } 100% { box-shadow:0 0 0 18px transparent; } }
-  .tour-nav { display:flex; gap:8px; margin-top:18px; justify-content:flex-end; }
-  @media (max-width:860px) { .tour-grid { grid-template-columns:1fr; } .stage-tour { min-height:340px; padding:16px; } }
 
   /* ===== immersive layer ===== */
   .hero { --ink:#EAF0FA; --muted:#A9B6CC; --line:rgba(255,255,255,.14); --panel:rgba(20,26,39,.72); --field:rgba(255,255,255,.08); --accent-soft:rgba(255,90,84,.16); background:#0C0F16; color:var(--ink); border-bottom:0; }
@@ -998,29 +973,6 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   </section>
 
 
-  <section class="tour" id="tour">
-    <div class="wrap">
-      <div class="sechead"><h2>Three steps, no sign-up</h2><p>Pick a tool, set what you need, download the result.</p></div>
-      <div class="tour-grid">
-        <div class="steps" role="tablist" aria-label="How it works" aria-orientation="vertical">
-          <button role="tab" id="t1" aria-selected="true" aria-controls="p1"><b>1</b><span><strong>Add your files</strong><small>Drop them in or pick from your device.</small></span></button>
-          <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1"><b>2</b><span><strong>Choose options</strong><small>Order pages, set quality or add a signature.</small></span></button>
-          <button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1"><b>3</b><span><strong>Download</strong><small>One file, or a ZIP when there are several.</small></span></button>
-        </div>
-        <div>
-          <div class="stage-tour" id="tourstage">
-            <div class="slide" role="tabpanel" id="p1" aria-labelledby="t1"><div class="mock" aria-hidden="true"><div class="dz">
-              <div class="row"><span class="ext">PDF</span><span class="name">contract.pdf</span><span class="meta">12 pages</span></div>
-              <div class="row"><span class="ext">PDF</span><span class="name">invoice-march.pdf</span><span class="meta">2 pages</span></div>
-              <div class="row"><span class="ext">PDF</span><span class="name">appendix.pdf</span><span class="meta">7 pages</span></div></div></div></div>
-            <div class="slide" role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="mock" aria-hidden="true"><b>Quality</b><div class="track"><i></i></div><div class="opt"><span>Smaller file</span><span class="on">Balanced</span><span>Best quality</span></div></div></div>
-            <div class="slide" role="tabpanel" id="p3" aria-labelledby="t3" hidden><div class="mock" aria-hidden="true"><div class="okc"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="row"><span class="ext">PDF</span><span class="name">merged.pdf</span><span class="meta">Ready</span></div><div style="text-align:center"><span class="btn pulse">Download</span></div></div></div>
-          </div>
-          <div class="tour-nav"><button class="small" id="tprev" aria-label="Previous step">←</button><button class="small" id="tnext" aria-label="Next step">→</button></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
 
   <section class="faq" id="faq">
@@ -5564,7 +5516,6 @@ const KW = {
 };
 const PAGES = [
   { href: "#privacy", name: "Where your files go", sub: "Which tools run in your browser and which use the server", kw: "privacy upload uploaded server device safe secure private local" },
-  { href: "#tour", name: "How it works", sub: "Three steps, no sign-up", kw: "steps guide start help how" },
   { href: "#faq", name: "Questions", sub: "Accounts, watermarks, uploads and cost", kw: "faq account watermark free cost price sign-up question help" },
 ];
 const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -6959,21 +6910,6 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
   new MutationObserver((ms) => ms.forEach((m) => [...m.addedNodes].forEach((n, i) => { if (n.classList && n.classList.contains("card")) mark(n, [...n.parentNode.children].indexOf(n) % 8); })))
     .observe($("grid"), { childList: true });
   document.querySelectorAll("#grid .card").forEach((c, i) => mark(c, i % 8));
-})();
-(function () { // tour slideshow: user-driven, no autoplay
-  const tabs = [...document.querySelectorAll(".steps [role=tab]")], panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
-  let cur = 0;
-  const go = (n, focus) => { n = (n + tabs.length) % tabs.length; const dir = n >= cur ? 1 : -1; cur = n;
-    tabs.forEach((t, i) => { t.setAttribute("aria-selected", String(i === n)); t.tabIndex = i === n ? 0 : -1; });
-    panels.forEach((p, i) => { p.style.setProperty("--dir", dir); p.hidden = i !== n; }); if (focus) tabs[n].focus(); };
-  go(0);
-  tabs.forEach((t, i) => { t.addEventListener("click", () => go(i)); t.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); go(cur + 1, true); }
-    if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1, true); } }); });
-  document.getElementById("tprev").onclick = () => go(cur - 1); document.getElementById("tnext").onclick = () => go(cur + 1);
-  const st = document.getElementById("tourstage"); let x0 = null;
-  st.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
-  st.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(cur + (e.clientX < x0 ? 1 : -1)); x0 = null; });
 })();
 </script>
 <script>
