@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy | PDF Montage</title>
-<meta name="description" content="How PDF Montage handles your files: most tools run on your device and never upload anything. What the server and AI tools do, what your browser stores, and how to contact us.">
-<meta name="theme-color" content="#F5F6F8">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="PDF Montage tools run in your browser and never upload your files. Three AI tools send your PDF’s text to Google. See what is sent, stored and logged.">
+<link rel="canonical" href="https://pdf-montage.pdfmontage.workers.dev/privacy">
+<meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F16" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
@@ -15,165 +17,89 @@
     var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = dark ? "dark" : "light"; })();
 </script>
-<style>
-  :root {
-    --bg:#F5F6F8; --panel:#FFFFFF; --field:#F5F6F8; --ink:#0B1220; --muted:#566377; --line:#DCE0E8;
-    --accent:#D82A25; --accent-soft:#FCEBEA; --blue:#1F5BFF; --ok:#14804F; --warn:#8A5300; --warn-bg:#FFF4E0;
-    --display:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --text:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  :root[data-theme="dark"] {
-    color-scheme:dark;
-    --bg:#0C0F16; --panel:#141A27; --field:#1A2132; --ink:#EAF0FA; --muted:#93A1BA; --line:#263044;
-    --accent:#FF5A54; --accent-soft:#2A1417; --blue:#6EA8FF; --ok:#4FD1A0; --warn:#FFC266; --warn-bg:#2A2111;
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.65 var(--text); -webkit-font-smoothing:antialiased; }
-  a { color:var(--accent); text-underline-offset:2px; }
-  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:4px; }
-  .top { border-bottom:1px solid var(--line); background:var(--panel); }
-  .bar { max-width:820px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .logo { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font:800 1.25rem var(--display); letter-spacing:-.02em; }
-  .logo img { width:24px; height:34px; }
-  .home { color:var(--muted); font-weight:600; text-decoration:none; }
-  .home:hover { color:var(--ink); }
-  main { max-width:820px; margin:0 auto; padding:40px 20px 72px; }
-  h1, h2, h3 { font-family:var(--display); letter-spacing:-.02em; line-height:1.15; }
-  h1 { font-size:clamp(2rem,5vw,2.8rem); margin:0 0 6px; }
-  .date { color:var(--muted); margin:0 0 28px; }
-  h2 { font-size:1.45rem; margin:44px 0 12px; padding-top:4px; }
-  h3 { font-size:1.08rem; margin:22px 0 6px; }
-  p { margin:0 0 14px; }
-  ul { margin:0 0 16px; padding-left:1.3em; }
-  li { margin:4px 0; }
-  .short { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
-  .short h2 { margin:0 0 10px; font-size:1.2rem; }
-  .short ul { margin:0; }
-  .kind { border-left:4px solid var(--ok); padding:2px 0 2px 16px; margin:18px 0; }
-  .kind.srv { border-color:var(--muted); } .kind.ai { border-color:var(--accent); }
-  .tools { color:var(--muted); font-size:.95rem; }
-  .note { background:var(--warn-bg); color:var(--ink); border:1px solid color-mix(in srgb,var(--warn) 35%,transparent); border-radius:12px; padding:14px 16px; margin:12px 0 16px; }
-  .note b { color:var(--warn); }
-  .table { overflow-x:auto; margin:0 0 16px; }
-  table { width:100%; border-collapse:collapse; font-size:.95rem; }
-  th, td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--line); }
-  th { font-weight:700; } td:first-child { white-space:nowrap; }
-  .contact { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
-  .contact a { font-weight:700; font-size:1.1rem; }
-  footer { border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
-  footer .bar { justify-content:flex-start; flex-wrap:wrap; }
-  footer a { color:var(--muted); }
-</style>
+<link rel="stylesheet" href="/pages.css">
 </head>
 <body>
 <header class="top">
   <div class="bar">
-    <a class="logo" href="/"><img src="favicon.svg" alt="">PDF Montage</a>
-    <a class="home" href="/">← Back to the tools</a>
+    <a class="logo" href="/"><img src="/favicon.svg" alt="" width="24" height="34">PDF Montage</a>
+    <a class="home" href="/">All tools</a>
   </div>
 </header>
 
 <main>
   <h1>Privacy policy</h1>
-  <p class="date">Last updated: 10 December 2026</p>
+  <p class="lead">Your files stay on your device, unless you use one of the three AI tools. Those send the text of your PDF to Google.</p>
+  <p class="date">Last updated: 24 December 2026</p>
 
-  <section class="short" aria-labelledby="short">
-    <h2 id="short">The short version</h2>
-    <ul>
-      <li><b>Most tools never upload your files.</b> 35 of our 50 tools work entirely inside your browser, on your own device.</li>
-      <li><b>12 tools send your file to our server</b> to be converted. It is deleted as soon as the result is sent back.</li>
-      <li><b>3 AI tools send your document to an AI company</b> (Google or Anthropic) so it can be read. Don't use them for anything confidential.</li>
-      <li>No accounts, no cookies, no advertising, no tracking or analytics, and we never sell anything about you.</li>
-      <li>Each tool's page tells you which of these three kinds it is before you add a file.</li>
-    </ul>
-  </section>
-
-  <h2 id="tools">What happens to your files</h2>
-  <p>Every tool on PDF Montage belongs to one of three groups. The label under the drop area on each tool's page shows which one: “Stays on this device”, “Sent to our server” or “Read by an AI”.</p>
-
-  <div class="kind">
-    <h3>1. Tools that run on your device (35 tools)</h3>
-    <p>Your files are opened and processed by your own browser. They are never uploaded to us or anyone else, and these tools keep working without an internet connection once the site has loaded.</p>
-    <p class="tools">Merge PDF, Split PDF, Organize PDF, Remove pages, Extract pages, Rotate PDF, Crop &amp; resize PDF, Page numbers, Pages per sheet, Custom workflow, Compress PDF, OCR PDF, Grayscale PDF, Images to PDF, Scan to PDF, PDF to JPG, PDF to PNG, PDF to Text, Extract images, JPG to PNG, Image to JPG, HEIC to JPG, Compress image, Resize image, Crop image, JPG to Word, Unicode to InPage, Sign PDF, Watermark, Compare PDF, Edit PDF, Redact PDF, Header &amp; footer, Fill PDF form, Flatten PDF.</p>
-    <p>A few of these download helper code the first time you use them, but only the code comes to you; your file is not sent anywhere:</p>
-    <ul>
-      <li><b>OCR PDF</b> and <b>JPG to Word</b> download a text-recognition program (Tesseract) from jsDelivr and its language data from projectnaptha.com.</li>
-      <li><b>HEIC to JPG</b> downloads an image decoder from jsDelivr.</li>
-      <li><b>Scan to PDF</b> uses your camera only while you are scanning, and only after your browser asks your permission. The pictures stay on your device.</li>
-    </ul>
-  </div>
-
-  <div class="kind srv">
-    <h3>2. Tools that use our server (12 tools)</h3>
-    <p class="tools">Repair PDF, Word to PDF, PowerPoint to PDF, Excel to PDF, HTML to PDF, PDF to Word, PDF to Excel, PDF to PowerPoint, Word to JPG, PDF to PDF/A, Protect PDF, Unlock PDF.</p>
-    <p>These need programs that can't run in a browser, so your file is sent over an encrypted (HTTPS) connection to our conversion server. There:</p>
-    <ul>
-      <li>it is saved in a private, temporary folder used only for your job;</li>
-      <li>it is converted automatically. No person looks at it;</li>
-      <li>the folder, with your file and the result, is deleted as soon as the result has been sent back to you, or straight away if the conversion fails;</li>
-      <li>nothing is kept, copied or used for anything else. Files larger than 50 MB are refused.</li>
-    </ul>
-    <p><b>Protect PDF</b> and <b>Unlock PDF</b> also send the password you type. It is used only for that one file and is never stored. <b>HTML to PDF</b> can also take a web address; our server then visits that public page to make the PDF.</p>
-    <p>Some of these tools may be unavailable from time to time. When they are, they are hidden from the site.</p>
-  </div>
-
-  <div class="kind ai">
-    <h3>3. AI tools (3 tools)</h3>
-    <p class="tools">AI Summarizer, Translate PDF, Chat with PDF.</p>
-    <p>These send your document through our server to an AI company, which reads it and sends back the answer:</p>
-    <ul>
-      <li><b>AI Summarizer</b> and <b>Translate PDF</b> send the PDF file to <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic</a> (Claude).</li>
-      <li><b>Chat with PDF</b> sends the text of your document and your questions to <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Google</a> (Gemini) or Anthropic (Claude).</li>
-    </ul>
-    <p>We don't keep a copy of your document, your questions or the answers on our server.</p>
-    <div class="note"><b>Please read before using Chat with PDF.</b> It currently uses Google's free Gemini service. Under Google's terms for free use, Google may keep what is sent to it, use it to improve its products, and have people review it. Don't use the AI tools for confidential, personal or sensitive documents. The tool reminds you of this on its page.</div>
-  </div>
-
-  <h2 id="device">What is saved in your browser</h2>
-  <p>We don't use cookies. To make the site more convenient, a few small settings are saved in your own browser's storage. They never leave your device and we can't see them:</p>
-  <div class="table"><table>
-    <thead><tr><th>Saved item</th><th>Why</th></tr></thead>
-    <tbody>
-      <tr><td>Light or dark mode</td><td>So the site opens in the look you chose.</td></tr>
-      <tr><td>Recently used tools</td><td>To show your recent tools first.</td></tr>
-      <tr><td>Tool settings</td><td>So a tool remembers your last choices (for example the compression level). Each tool has a “Reset to default” link.</td></tr>
-      <tr><td>Custom workflows</td><td>The tool chains you save in Custom workflow.</td></tr>
-      <tr><td>Hints already shown</td><td>So the intro and the install tip don't appear again.</td></tr>
-    </tbody>
-  </table></div>
-  <p>If you install PDF Montage as an app, your browser also keeps a copy of the site's own files (not your documents) so it works offline. Files you share to the installed app from another app are kept on your device only until the app opens them.</p>
-  <p>You can delete all of this at any time by clearing this site's data in your browser settings.</p>
-
-  <h2 id="technical">Technical information</h2>
+  <h2 id="short">In short</h2>
   <ul>
-    <li><b>Hosting.</b> The site runs on Cloudflare. Like any website host, Cloudflare receives your IP address and basic browser information when you load a page, to deliver the site and protect it from attacks. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</li>
-    <li><b>Limits on the AI chat.</b> To stop the free chat being overused, we store a shortened form of your IP address (for newer IPv6 addresses, only the network part) with the time of each question. These records are deleted automatically after 24 hours and are used for nothing else.</li>
-    <li><b>Fonts and code from other sites.</b> The site loads its heading font from Google Fonts, and some tools load code from jsDelivr and projectnaptha.com, as described above. When your browser downloads these, those services see your IP address. See <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> and <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">jsDelivr's privacy policy</a>.</li>
-    <li><b>No analytics or ads.</b> We don't use analytics, advertising or tracking services. If that ever changes, we will update this page first and say so here.</li>
+    <li>Every tool except AI Summarizer, Chat with PDF and Translate PDF works inside your browser. Your file is never uploaded.</li>
+    <li>The three AI tools send your PDF’s text and file name to Google through our server. The PDF file itself is not sent.</li>
+    <li>There are no accounts, cookies, ads or analytics. We don’t sell your information.</li>
   </ul>
 
-  <h2 id="other">Other things you should know</h2>
-  <ul>
-    <li><b>We never sell or share your information</b> with anyone for marketing.</li>
-    <li><b>Security.</b> All connections to the site use HTTPS encryption. No system is perfectly secure, which is why we keep as little as possible and delete server files straight away.</li>
-    <li><b>Children.</b> PDF Montage is a general tool and is not aimed at children under 13. We don't knowingly collect information about them.</li>
-    <li><b>Your rights.</b> Because we don't keep files, accounts or profiles, there is normally nothing about you for us to show, correct or delete. If you have a question or a request about your data, email us and we will answer.</li>
-    <li><b>Changes.</b> If we change how the site handles your data, we will update this page and the date at the top.</li>
-  </ul>
+  <h2 id="tools">Tools that run on your device</h2>
+  <p>Your browser opens the file, does the work and saves the result. Neither the file nor any password you type for it is sent to us or to anyone else.</p>
+  <dl class="rows">
+    <div><dt>Organize</dt><dd>Merge PDF, Split PDF, Organize PDF, Remove pages, Extract pages, Rotate PDF, Crop &amp; resize PDF, Page numbers, Pages per sheet, Custom workflow</dd></div>
+    <div><dt>Optimize</dt><dd>Compress PDF, Repair PDF, OCR PDF, Grayscale PDF</dd></div>
+    <div><dt>Convert to PDF</dt><dd>Images to PDF, Word to PDF, Scan to PDF</dd></div>
+    <div><dt>Convert from PDF</dt><dd>PDF to JPG, PDF to PNG, PDF to PowerPoint, Word to JPG, PDF to Text, Extract images</dd></div>
+    <div><dt>Image tools</dt><dd>JPG to PNG, Image to JPG, HEIC to JPG, Compress image, Resize image, Crop image, JPG to Word</dd></div>
+    <div><dt>Text tools</dt><dd>Unicode to InPage</dd></div>
+    <div><dt>Edit &amp; security</dt><dd>Sign PDF, Watermark, Protect PDF, Unlock PDF, Compare PDF, Edit PDF, Redact PDF, Header &amp; footer, Fill PDF form, Flatten PDF</dd></div>
+  </dl>
 
-  <h2 id="contact">Contact</h2>
-  <div class="contact">
-    <p>Questions about privacy, a problem with a tool, or a suggestion? Email us:</p>
-    <p style="margin:0"><a href="mailto:sarimtech7220@gmail.com">sarimtech7220@gmail.com</a></p>
-  </div>
+  <h2 id="ai">The three AI tools</h2>
+  <p>AI Summarizer, Chat with PDF and Translate PDF use Google Gemini. Your browser reads the text in the PDF and sends it to our server, which passes it to Google and returns the answer.</p>
+  <dl class="rows">
+    <div><dt>AI Summarizer</dt><dd>Sends the PDF’s text, its file name, and the length and language you chose.</dd></div>
+    <div><dt>Translate PDF</dt><dd>Sends the PDF’s text in parts, its file name, and the language you chose.</dd></div>
+    <div><dt>Chat with PDF</dt><dd>Sends the PDF’s text, its file name, your question and the earlier messages in that chat.</dd></div>
+  </dl>
+  <p><b>Don’t use these tools for private, confidential or sensitive documents.</b> We use Google’s free Gemini service. Under its terms, Google may use what is sent, and the answers, to improve its products, and people may read them. Google also keeps this data for 55 days to check for misuse. See <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Google’s Gemini API terms</a>.</p>
+  <p>We don’t save your document’s text, your questions or the answers on our server. The AI tools are for people aged 18 or over.</p>
+
+  <h2 id="limits">Limits on the AI tools</h2>
+  <p>To share the free service fairly, we count AI requests. For each one we store your IP address and the time. For newer IPv6 addresses we store only the first half, which identifies the network. We use these records only for the limits. Once a record is 24 hours old, it is deleted the next time anyone uses an AI tool.</p>
+
+  <h2 id="hosting">Hosting and technical logs</h2>
+  <p>Cloudflare hosts the site, so it receives your IP address and basic browser details when you visit. Our Cloudflare logs can include the page address, the time, your browser details and your IP address, and are kept for up to 7 days. They don’t include your files, your document’s text or your questions. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s privacy policy</a>.</p>
+
+  <h2 id="downloads">Fonts and code from other sites</h2>
+  <p>Some parts of the site are downloaded from other services. They see your IP address when that happens, but they don’t receive your files.</p>
+  <dl class="rows">
+    <div><dt>Google Fonts</dt><dd>The heading font on every page, and the handwriting fonts in Sign PDF. <a href="https://policies.google.com/privacy" rel="noopener">Privacy policy</a></dd></div>
+    <div><dt>jsDelivr</dt><dd>Text recognition for OCR PDF and JPG to Word, the document reader for Word to PDF and Word to JPG, and the decoder for HEIC photos. <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">Privacy policy</a></dd></div>
+  </dl>
+
+  <h2 id="device">What your browser remembers</h2>
+  <p>The site saves a few things in your browser’s own storage. They stay on your device and we can’t see them.</p>
+  <ul>
+    <li>Light or dark mode.</li>
+    <li>The last six tools you used.</li>
+    <li>The settings you chose in each tool, such as the compression level. Text you type is not included.</li>
+    <li>The steps of your custom workflow, including text you typed, but never passwords.</li>
+    <li>Whether you have already seen the intro and the install tip.</li>
+    <li>Copies of the site’s own pages, code and fonts, so it can work offline.</li>
+  </ul>
+  <p>If you share a file to the installed app, it is held on your device until the app opens it, then removed. If the app isn’t ready to receive it, your phone may send the file to our server, which ignores it and doesn’t save it.</p>
+  <p>To remove all of this, clear this site’s data in your browser settings.</p>
+
+  <h2 id="email">If you email us</h2>
+  <p>We receive your email address and whatever you write or attach. We use it to reply to you and to fix the problem you describe. Please don’t attach private documents.</p>
+
+  <h2 id="rights">Your choices</h2>
+  <p>You can use every tool that runs on your device without giving us any information about yourself. You can ask what we hold about you, or ask us to delete it, through the <a href="/contact.html">contact page</a>. Usually that is only an email you sent us or a recent AI request record.</p>
+  <p>PDF Montage is not aimed at children under 13, and we don’t knowingly collect information about them.</p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>If the way the site handles your data changes, we will update this page and the date at the top. This policy covers the website at pdf-montage.pdfmontage.workers.dev. A copy of PDF Montage run by someone else may work differently.</p>
 </main>
 
 <footer>
-  <div class="bar">
-    <span>© 2026 PDF Montage</span>
-    <a href="/">All tools</a>
-    <a href="mailto:sarimtech7220@gmail.com">Contact</a>
-  </div>
+  <div class="bar"><span>© 2026 PDF Montage</span> <a href="/">All tools</a> <a href="/contact.html">Contact us</a></div>
 </footer>
 </body>
 </html>

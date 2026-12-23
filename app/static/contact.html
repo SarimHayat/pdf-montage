@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us | PDF Montage</title>
+<meta name="description" content="Report a problem with a PDF Montage tool, suggest a new one, or ask a question about privacy.">
+<link rel="canonical" href="https://pdf-montage.pdfmontage.workers.dev/contact">
+<meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F16" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<script>
+  (function () { var s = null; try { s = localStorage.getItem("theme"); } catch (e) {}
+    var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light"; })();
+</script>
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="/"><img src="/favicon.svg" alt="" width="24" height="34">PDF Montage</a>
+    <a class="home" href="/">All tools</a>
+  </div>
+</header>
+
+<main>
+  <h1>Contact us</h1>
+  <p class="lead">Found a problem, missing a tool, or have a question about privacy? Send us an email.</p>
+  <div class="actions">
+    <a class="btn" href="mailto:sarimtech7220@gmail.com?subject=PDF%20Montage">Write an email</a>
+    <button class="btn ghost" id="copy" type="button" hidden>Copy our email address</button>
+  </div>
+  <p class="said" id="said" role="status"></p>
+
+  <h2>What to include</h2>
+  <dl class="rows">
+    <div><dt><a href="mailto:sarimtech7220@gmail.com?subject=Problem%20with%20a%20tool">A problem with a tool</a></dt><dd>The tool’s name, what happened, any error message, and your browser and device.</dd></div>
+    <div><dt><a href="mailto:sarimtech7220@gmail.com?subject=Tool%20suggestion">A tool or feature idea</a></dt><dd>What you are trying to do, and the kind of file you have.</dd></div>
+    <div><dt><a href="mailto:sarimtech7220@gmail.com?subject=Privacy%20question">A privacy question</a></dt><dd>Your question or request. The <a href="/privacy.html">privacy policy</a> explains what the site stores.</dd></div>
+  </dl>
+  <p>Please don’t attach private documents. A description of the problem is enough to start with.</p>
+</main>
+
+<footer>
+  <div class="bar"><span>© 2026 PDF Montage</span> <a href="/">All tools</a> <a href="/privacy.html">Privacy policy</a></div>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("copy"), said = document.getElementById("said");
+    var address = document.querySelector(".btn[href^='mailto:']").href.replace(/^mailto:|\?.*$/g, "");
+    b.hidden = false;
+    b.onclick = function () {
+      var show = function () { said.textContent = "Our address: " + address; }; // copying blocked: show it instead
+      if (!navigator.clipboard) return show();
+      navigator.clipboard.writeText(address).then(function () { said.textContent = "Address copied. Paste it into your email app."; }, show);
+    };
+  })();
+</script>
+</body>
+</html>
