@@ -11,6 +11,22 @@
 try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.getItem("pm-launch")) {
   sessionStorage.setItem("pm-launch", "1"); document.documentElement.classList.add("launch"); } } catch (e) {}
 </script>
+<script>
+// Ask which server tools exist while the page is still arriving; the tool list waits for this answer.
+if (location.protocol !== "file:") window.healthCheck = fetch("api/health", { cache: "no-store" }).catch(() => null);
+// Only while the page starts: a tool's own address skips the homepage, and on the homepage the sections
+// below the first screen wait. Not after a reload or with a #section, where the scroll position needs real heights.
+(function () {
+  var h = document.documentElement, path = location.protocol === "file:" ? "" : location.pathname.replace(/\/(index\.html)?$/, "");
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if (path) h.classList.add("boot-tool");
+  else if (location.hash.length < 2 && nav && nav.type === "navigate") h.classList.add("boot");
+  addEventListener("load", function () {
+    var end = function () { h.classList.remove("boot", "boot-tool"); };
+    window.requestIdleCallback ? requestIdleCallback(end, { timeout: 1500 }) : setTimeout(end, 200);
+  });
+})();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="PDF Montage: merge, split, compress and convert">
 <meta property="og:description" content="Free PDF and document tools. Most run in your browser, so your files are never uploaded.">
@@ -30,7 +46,8 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet"></noscript>
 <style>
   :root {
     --bg:#F5F6F8; --bg2:#FFFFFF; --panel:#FFFFFF; --field:#F5F6F8; --ink:#0B1220; --muted:#566377; --line:#DCE0E8;
@@ -54,6 +71,10 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
   .wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
   .hidden { display:none !important; }
+  html.boot :is(.toolsec, .how, .band, .scene, .faq, footer) { content-visibility:auto; contain-intrinsic-size:auto 900px; }
+  html.boot-tool #home { display:none; }
+  html.boot-tool #tool { display:block !important; }
+  html.boot-tool #tool > .wrap > :not(.back, .tv-head), html.boot-tool footer { visibility:hidden; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   svg.i { width:1em; height:1em; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 
@@ -96,7 +117,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow); }
   .card .ico { width:46px; height:46px; border-radius:12px; display:grid; place-items:center; margin-bottom:14px; background:var(--accent-soft); color:var(--accent); font-size:24px; }
   .card h3 { font-size:1.12rem; margin-bottom:6px; }
-  .card p { color:var(--muted); font-size:.9rem; }
+  .card p { color:var(--muted); font-size:.9rem; text-wrap:pretty; }
   .badge { position:absolute; top:16px; right:16px; font-size:.75rem; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--field); color:var(--muted); border:1px solid var(--line); }
   .empty { text-align:center; padding:50px 0; color:var(--muted); }
   .empty b { display:block; color:var(--ink); font-size:1.1rem; margin-bottom:4px; } .empty button { margin-top:14px; }
@@ -367,7 +388,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .hero h1 .w { animation-delay:calc(var(--k) * 70ms + 500ms); }
   .nointro .hero h1 .w { animation-delay:calc(var(--k) * 70ms + 80ms); }
   .hero .search input { color:var(--ink); }
-  #gl { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  #gl { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0; transition:opacity .8s; } #gl.on { opacity:1; }
   #curtain { position:fixed; inset:0; z-index:200; background:#0C0F16; color:#EAF0FA; display:grid; place-items:center; pointer-events:none; font:800 clamp(2rem,6vw,4rem)/1 var(--display); letter-spacing:-.03em;
     animation:curtain .6s .45s cubic-bezier(.75,0,.2,1) forwards; }
   @keyframes curtain { to { clip-path:inset(0 0 100% 0); visibility:hidden; } }
@@ -397,7 +418,8 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   @media (prefers-reduced-motion:reduce) { html.launch #launch { animation-delay:.6s; animation-duration:.01s; } #launch .lname { animation:none; } }
 
   /* ===== pinned scene + page wipe ===== */
-  .scene { height:140vh; position:relative; --ok:#4FD1A0; --ink:#EAF0FA; --muted:#A9B6CC; --line:rgba(255,255,255,.14); background:#0C0F16; color:var(--ink); }
+  .scene { height:140vh; position:relative; --sheet-sh:0 1px 3px rgba(11,18,32,.12), 0 18px 40px rgba(11,18,32,.16); }
+  :root[data-theme="dark"] .scene { --sheet-sh:0 20px 50px rgba(0,0,0,.5); }
   .pin { position:sticky; top:0; height:100vh; height:100svh; display:grid; align-items:center; overflow:hidden; }
   .sgrid { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
   .stext h2 { font-size:clamp(2.2rem,5vw,4.4rem); margin-bottom:16px; } .stext p { color:var(--muted); max-width:44ch; font-size:1.1rem; }
@@ -405,14 +427,14 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .count b { font-size:clamp(4rem,9vw,7rem); line-height:1; color:var(--accent); min-width:.7em; } .count span { font-size:1.4rem; color:var(--muted); }
   .stack { position:relative; height:min(60vh,420px); }
   .sheet { position:absolute; left:50%; top:50%; width:170px; height:226px; margin:-113px 0 0 -85px; border-radius:12px; background-color:#fff; border-top:28px solid var(--accent);
-    background-image:linear-gradient(#DCE0E8 3px,transparent 3px); background-size:100% 18px; background-position:0 12px; box-shadow:0 20px 50px rgba(0,0,0,.5); will-change:transform; }
-  .tag { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--ok); color:#04150D; font-weight:800; padding:10px 18px; border-radius:999px; opacity:0; white-space:nowrap; }
+    background-image:linear-gradient(#DCE0E8 3px,transparent 3px); background-size:100% 18px; background-position:0 12px; box-shadow:var(--sheet-sh); will-change:transform; }
+  .tag { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--ok); color:var(--panel); font-weight:800; padding:10px 18px; border-radius:999px; opacity:0; white-space:nowrap; }
   #wipe { position:fixed; inset:0; z-index:180; background:var(--accent); pointer-events:none; clip-path:inset(100% 0 0 0); }
   #wipe.go { animation:wipe .8s cubic-bezier(.7,0,.2,1); }
   @keyframes wipe { 0% { clip-path:inset(100% 0 0 0); } 48% { clip-path:inset(0); } 52% { clip-path:inset(0); } 100% { clip-path:inset(0 0 100% 0); } }
   @media (max-width:860px) { .sgrid { grid-template-columns:1fr; gap:8px; } .stack { height:300px; } .scene { height:130vh; } }
   /* dark sections keep the bright accent in light mode too */
-  .hero, .scene { --accent:#FF5A54; --accent-ink:#1A0605; }
+  .hero { --accent:#FF5A54; --accent-ink:#1A0605; }
   :root:not([data-theme="dark"]) .row .ext { color:#A41E1A; }
   h1, h2, h3 { text-wrap:balance; } p { text-wrap:pretty; }
   /* file thumbnails and drag to reorder */
@@ -433,7 +455,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .sugg b { display:block; font-weight:700; } .sugg small { display:block; color:var(--muted); font-size:.8rem; }
   @media (max-width:480px) { .sugg { grid-template-columns:1fr; } }
   .droptip { color:var(--muted); font-size:.92rem; margin:-8px 0 26px; }
-  @media (hover:none) { .droptip { display:none; } }
+  @media (hover:none) { .droptip span { display:none; } }
   /* finished files */
   .rfile { justify-content:flex-start; }
   .rthumb { width:44px; height:56px; flex:none; border-radius:8px; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-weight:800; font-size:.72rem; overflow:hidden; }
@@ -531,12 +553,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   /* polish: rules that must come after the base rules they correct */
   .search input::placeholder { color:var(--muted); opacity:1; }
 
-  .proof { padding:44px 0; border-bottom:1px solid var(--line); }
-  .proof ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-  .proof strong { display:block; margin-bottom:6px; font-family:var(--display); font-weight:800; font-size:clamp(1.35rem,2.3vw,1.75rem); line-height:1.1; letter-spacing:-.02em; }
-  .proof span { color:var(--muted); font-size:1rem; }
-  .problem, .faq { padding:72px 0; }
-  .problem { border-bottom:1px solid var(--line); } .problem .sechead { margin-bottom:0; }
+  .faq { padding:72px 0; }
   .faq details, .tfaq details { border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:12px; max-width:760px; }
   .tfaq details { max-width:none; }
   .faq summary, .tfaq summary { font-weight:700; cursor:pointer; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; list-style:none; border-radius:12px; }
@@ -546,7 +563,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .faq summary:hover::after, .tfaq summary:hover::after { border-color:var(--accent); }
   .faq details p, .tfaq details p { color:var(--muted); margin:-6px 20px 16px; max-width:62ch; }
   @media (max-width:640px) { .legal a { display:inline-flex; align-items:center; min-height:44px; } .cropmm summary { padding:10px 0; } }
-  @media (max-width:640px) { .proof ul { grid-template-columns:1fr; } .problem, .faq { padding:48px 0; } }
+  @media (max-width:640px) { .faq { padding:48px 0; } }
 
   /* hero: one centred column over the shader */
   .hero .wrap { grid-template-columns:1fr; justify-items:center; text-align:center; }
@@ -695,7 +712,7 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   .rrow { display:flex; flex-wrap:wrap; gap:8px; }
   .hs-input input { padding-right:62px; }
   /* calmer while using a tool */
-  html.in-tool #cur, html.in-tool #prog { display:none; }
+  html.in-tool #cur, html.in-tool #prog, html.in-tool .fx-btn, html.in-tool #fx2 { display:none; }
   /* smooth page changes */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.3s; animation-timing-function:cubic-bezier(.2,.7,.2,1); }
   /* finish moment: the tick draws itself */
@@ -706,9 +723,6 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   @media (prefers-reduced-motion:reduce) { .done .ok { animation:none; } .done .ok svg path { animation:none; stroke-dashoffset:0; } }
   html.paused .done .ok svg path { stroke-dashoffset:0; }
   /* works offline */
-  .offnote { display:flex; width:fit-content; align-items:center; gap:7px; margin:8px auto 0; font-size:.86rem; color:var(--muted); }
-  .offnote[hidden] { display:none; }
-  .offnote svg { font-size:15px; }
   /* before and after */
   .cmpv { max-width:460px; margin:6px auto 22px; text-align:center; }
   .cmpv h3 { font-size:1.05rem; margin-bottom:10px; }
@@ -754,7 +768,6 @@ try { if (matchMedia("(display-mode: standalone)").matches && !sessionStorage.ge
   /* tools grouped by category */
   .grid .gcat { grid-column:1 / -1; font-size:1.25rem; margin:22px 0 -2px; }
   .grid .gcat:first-child { margin-top:0; }
-  .card p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   /* advice, not an error */
   #msg.info { color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px 16px; max-width:640px; margin-left:auto; margin-right:auto; }
   #msg .msgact { margin-left:6px; vertical-align:middle; }
@@ -878,7 +891,6 @@ function face(b, t) {
         <button class="dd-btn" id="ddbtn" type="button" aria-expanded="false" aria-controls="ddpanel">All tools<svg class="i dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="dd-panel" id="ddpanel" role="region" aria-label="All tools"><div class="dd-inner" id="ddinner"></div></div>
       </div>
-      <a href="#tools" data-tab="Convert">Convert files</a>
       <a href="#privacy">Privacy</a>
     </nav>
     <div class="hright">
@@ -909,7 +921,6 @@ function face(b, t) {
     <a href="#merge">Merge PDF</a>
     <a href="#split">Split PDF</a>
     <a href="#compress">Compress PDF</a>
-    <a href="#tools" data-tab="Convert">Convert files</a>
     <a href="#tools" data-tab="All">All tools</a>
     <a href="#privacy">Privacy</a>
     <button class="mnav-fx mnav-inst" id="install2" type="button" hidden>Install app</button>
@@ -931,26 +942,12 @@ function face(b, t) {
   <section class="toolsec" id="tools">
     <div class="wrap">
       <div class="sechead"><h2>All tools</h2></div>
-      <p class="droptip">Tip: drop files anywhere on this page to see which tools fit them. Press <kbd>?</kbd> for keyboard shortcuts.</p>
+      <p class="droptip">Free, no account, no watermark. <span>Drop files anywhere on this page to see which tools fit them.</span></p>
       <div class="recent hidden" id="recent"><h3>Recently used</h3><div class="rrow" id="recentrow"></div></div>
       <div class="tabs" id="tabs" role="group" aria-label="Filter by category"></div>
       <div class="grid" id="grid"></div>
       <div class="empty hidden" id="empty"><b>No tools in this category</b><button class="btn ghost" id="clear">Show all tools</button></div>
     </div>
-  </section>
-
-  <!-- shortcut: product facts stand in for social proof; swap in real reviews, a user count or logos when you have them -->
-  <section class="proof" aria-label="What you get">
-    <div class="wrap"><ul>
-      <li><strong>Free, no account</strong><span>No sign-up and no watermark on your result.</span></li>
-      <li><strong>Private by default</strong><span>Most tools run in your browser, so your files are never uploaded.</span></li>
-      <li><strong>Clear about uploads</strong><span>A tool that uses the server says so on its card.</span></li>
-    </ul></div>
-  </section>
-
-  <section class="problem" id="problem">
-    <div class="wrap"><div class="sechead"><h2>A quick PDF job shouldn’t cost you your files</h2>
-      <p>Many online PDF tools upload your document to a server, ask you to sign up first, or stamp a watermark on the result. For a contract or an invoice, that is a lot to accept just to merge two files.</p></div></div>
   </section>
 
   <section class="how" id="privacy">
@@ -999,7 +996,6 @@ function face(b, t) {
           <span class="btn pickbtn" id="pickLabel">Select files</span>
           <input id="pick" type="file">
           <span class="lockline" id="droplock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="droplockt"></span></span>
-          <span class="offnote" id="offnote" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.6 5.2A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 3.4-2M12.6 9.6a10 10 0 0 1 6.4 3M8.5 16.4a5 5 0 0 1 6.9 0M12 20h.01M3 3l18 18"/></svg>Works offline too. Try it with Wi-Fi off.</span>
         </div>
       </label>
       <form class="urlrow hidden" id="urlrow"><input type="url" id="urlin" placeholder="or paste a web address: https://example.com" aria-label="Web address"><button class="btn ghost" type="submit">Use address</button></form>
@@ -1051,7 +1047,7 @@ function face(b, t) {
       <div><h3>Your files</h3><ul><li><a href="#privacy">Where files go</a></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/contact.html">Contact us</a></li></ul></div>
     </div>
     <div class="mega" aria-hidden="true">PDF Montage</div>
-    <div class="legal"><span>© 2026 PDF Montage. All rights reserved.</span> <span><a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact us</a></span></div>
+    <div class="legal"><span>© 2026 PDF Montage. All rights reserved.</span></div>
   </div>
 </footer>
 
@@ -1081,9 +1077,8 @@ function face(b, t) {
   </div>
 </div>
 
-<script src="lib/pdf-lib.min.js?v=f363639985"></script>
 <script>
-// pdf.js and JSZip load on first use, not with the page.
+// pdf-lib, pdf.js and JSZip load when a tool needs them, not with the page.
 // Libraries loaded from jsDelivr must match these hashes exactly, or the browser refuses to run them.
 const SRI = {
   "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js": "sha256-xKEzxloRJ5njWxQ8Vy3/+ekjo785tf07B6BqoPj1MMI=",
@@ -1098,14 +1093,19 @@ const needPdfJs = () => window.pdfjsLib ? Promise.resolve() : loadScript("lib/pd
   // Over http(s) pdf.js gets a real worker; from file:// the worker code is already on the page.
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.js?v=feabdf3097", document.baseURI).href;
 });
+let pdfLib = null;
+const needPdfLib = () => pdfLib || (pdfLib = loadScript("lib/pdf-lib.min.js?v=f363639985").then(() => PDFTools.useLib(window.PDFLib),
+  () => { pdfLib = null; throw new PDFTools.UserError("Couldn’t load the PDF tools. Check your internet connection and try again."); }));
+// Run once the page has finished loading, so it never competes with what the visitor is waiting to see.
+const afterLoad = (fn) => document.readyState === "complete" ? fn() : addEventListener("load", () => setTimeout(fn, 0), { once: true });
 // A pdf-lib build that can encrypt and decrypt PDFs (Protect, Unlock, Repair, restricted PDFs). Loads on first
 // use only. It also calls itself PDFLib, so the page's own pdf-lib is put back as the global afterwards.
 let cantooLib = null;
-const needCantoo = () => cantooLib || (cantooLib = (() => {
+const needCantoo = () => cantooLib || (cantooLib = needPdfLib().then(() => {
   const keep = window.PDFLib;
   return loadScript("lib/pdf-lib-unlock.min.js?v=" + "2294a0bb87") /* split so sw.js doesn't pre-cache it for everyone */
-    .then(() => { const L = window.PDFLib; window.PDFLib = keep; return L; }, (e) => { cantooLib = null; throw e; });
-})());
+    .then(() => { const L = window.PDFLib; window.PDFLib = keep; return L; });
+}).catch((e) => { cantooLib = null; throw e; }));
 // Word (.docx) to PDF in the browser: docx-preview lays the document out in a hidden frame,
 // we cut it into pages, and html2canvas photographs each page. With onPage, each page's picture is handed
 // over instead (Word to JPG) and no PDF is made.
@@ -1190,12 +1190,14 @@ async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
 }
 </script>
 <script>
-// Core PDF operations. Runs in the browser (needs pdf-lib loaded first) and in Node (for tests).
+// Core PDF operations. Runs in the browser (needPdfLib() hands it pdf-lib before the first use) and in Node (for tests).
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("pdf-lib"));
   else root.PDFTools = factory(root.PDFLib);
 })(typeof self !== "undefined" ? self : this, function (PDFLib) {
-  const { PDFDocument, degrees, PageSizes } = PDFLib;
+  let PDFDocument, degrees, PageSizes;
+  const useLib = (lib) => { PDFLib = lib; ({ PDFDocument, degrees, PageSizes } = lib); };
+  if (PDFLib) useLib(PDFLib);
 
   // Errors with a message that is safe and useful to show the person.
   class UserError extends Error {}
@@ -1586,7 +1588,7 @@ async function docxToPdf(blob, onProgress, { scale = 2, onPage = null } = {}) {
     return extract(src, expand(parseRanges(rangeText, src.getPageCount())));
   }
 
-  return { UserError, load, parseRanges, pageCount, merge, splitByRanges, splitEveryPage, rotate, removePages, imagesToPdf,
+  return { useLib, UserError, load, parseRanges, pageCount, merge, splitByRanges, splitEveryPage, rotate, removePages, imagesToPdf,
     resave, fromRasterPages, cropPages, rotatePer, organize, pageNumbers, stampImage, extractPages, splitBySize, interleave, resizePages, cleanPdf, nUp };
 });
 
@@ -2251,6 +2253,7 @@ const Tools = (() => {
     if (ctx.values._orgFor !== f.id) {
       ctx.values.pages = Array.from({ length: f.pages }, (_, i) => ({ index: i, rotate: 0 }));
       ctx.values._orgFor = f.id;
+      ctx.refresh(); // every page is kept to begin with, so saving is possible right away
     }
     const pages = ctx.values.pages;
     const info = document.createElement("p"); info.className = "hint";
@@ -5449,8 +5452,8 @@ const CAT_OF = { "Organize": "Organize", "Optimize": "Optimize", "Convert to PDF
 async function detectServer() {
   if (location.protocol === "file:") return null;
   try {
-    const r = await fetch("api/health", { cache: "no-store" });
-    if (!r.ok) return null;
+    const r = await (window.healthCheck || fetch("api/health", { cache: "no-store" }));
+    if (!r || !r.ok) return null;
     const j = await r.json();
     if (!(j && j.ok === true)) return null;
     return { soffice: j.soffice !== false, ops: Array.isArray(j.ops) ? j.ops : ["convert"], chat: j.chat || null };
@@ -5467,6 +5470,8 @@ function renderTabs() {
     box.appendChild(b);
   }
 }
+// One short line per tool, written to fit its card in full. The longer description is on the tool's page.
+const CARD = {"merge": "Combine several PDFs into one.", "split": "Cut one PDF into smaller ones.", "organize": "Reorder, rotate or delete pages.", "remove": "Delete the pages you don’t want.", "extract": "Pull out just the pages you need.", "rotate": "Turn one page, or all of them.", "crop": "Trim edges or change paper size.", "pagenum": "Print a number on every page.", "nup": "Print 2 or 4 pages on each sheet.", "workflow": "Run several tools in one go.", "compress": "Make a PDF smaller.", "repair": "Try to fix a PDF that won’t open.", "ocr": "Make scanned text searchable.", "grayscale": "Turn colour pages gray to save ink.", "images": "Turn photos or scans into a PDF.", "word2pdf": "Turn .docx files into PDFs.", "ppt2pdf": "Turn slideshows into PDFs.", "excel2pdf": "Turn spreadsheets into PDFs.", "html2pdf": "Save a web page as a PDF.", "scan": "Turn photos of paper into a PDF.", "pdf2jpg": "Turn every page into a JPG.", "pdf2png": "Turn every page into a sharp PNG.", "pdf2word": "Get an editable Word file.", "pdf2excel": "Pull tables into an .xlsx file.", "pdf2ppt": "Turn pages into picture slides.", "word2jpg": "Turn Word pages into JPGs.", "pdfa": "Make a copy safe for archives.", "pdf2txt": "Copy all the text into a .txt file.", "pdfimages": "Save every picture inside a PDF.", "jpg2png": "Convert images to PNG.", "img2jpg": "Convert images to JPG.", "heic2jpg": "Turn iPhone photos into JPGs.", "compressimg": "Make photos much smaller.", "resize": "Shrink images to fit a size limit.", "cropimg": "Keep just the part you want.", "jpg2word": "Turn a photo of text into Word.", "inpage": "Convert Urdu text for InPage.", "sign": "Draw or type your signature.", "watermark": "Stamp text across every page.", "protect": "Lock a PDF with a password.", "unlock": "Remove a password you know.", "compare": "See what changed in a PDF.", "edit": "Add text, boxes and images.", "redact": "Black out private details for good.", "headerfooter": "Add text to the top or bottom.", "fillform": "Type into a form and tick boxes.", "flatten": "Lock form answers in place.", "summarize": "Get the key points of a long PDF.", "chat": "Ask questions about a document.", "translate": "Turn a PDF into another language."};
 function renderGrid() {
   const list = LIST.filter((t) => cat === "All" || CAT_OF[t.group] === cat);
   const grid = $("grid"); grid.innerHTML = "";
@@ -5481,7 +5486,7 @@ function renderGrid() {
     a.className = "card"; a.href = toolHref(t.key);
     a.innerHTML = `<div class="ico">${svg(ICON_BY_KEY[t.key])}</div><h3></h3><p></p>`;
     a.querySelector("h3").textContent = t.name;
-    a.querySelector("p").textContent = t.blurb;
+    a.querySelector("p").textContent = CARD[t.key] || t.blurb;
     if (t.server) {
       const b = document.createElement("span"); b.className = "badge"; b.textContent = "Uses server";
       b.title = "The file is sent to the server and deleted right after."; a.appendChild(b);
@@ -5740,6 +5745,7 @@ function route() {
   // Old links like /#merge: move them to the tool's own address.
   if (PATHS && !key && TOOLS[hash]) { history.replaceState(null, "", toolHref(hash)); key = hash; }
   document.documentElement.classList.toggle("in-tool", !!TOOLS[key]);
+  document.documentElement.classList.remove("boot-tool"); if (TOOLS[key]) document.documentElement.classList.remove("boot");
   document.querySelectorAll("#ddinner a, #mnav a").forEach((a) => {
     const raw = a.getAttribute("href") || "", k = raw.startsWith("#") ? raw.slice(1) : keyFromPath(new URL(a.href, location.href).pathname);
     if (TOOLS[key] && k === key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -5835,7 +5841,7 @@ function select(key) {
   $("sortaz").textContent = "Sort A–Z";
   $("run").textContent = t.button; $("run").title = (IS_MAC ? "⌘" : "Ctrl") + "+Enter";
   if (!touch && !t.textOnly) $("dropSub").textContent += `. You can also paste with ${IS_MAC ? "⌘V" : "Ctrl+V"}.`;
-  if (t.kind === "pdf") needPdfJs().catch(() => {});
+  if (!t.textOnly) afterLoad(() => { needPdfLib().catch(() => {}); if (t.kind === "pdf") needPdfJs().catch(() => {}); });
   $("addmore").classList.toggle("hidden", !t.multi);
   $("foot").textContent = t.chat
     ? `This tool reads the text of your PDF in your browser and sends it, with your questions, to ${CHAT && CHAT.provider === "gemini" ? "Google Gemini" : "Claude (Anthropic’s AI)"} through the server. PDF Montage doesn’t keep a copy, but ${CHAT && CHAT.provider === "gemini" ? "Google’s" : "Anthropic’s"} terms apply to what the AI receives.`
@@ -5849,6 +5855,7 @@ function select(key) {
     ? "This tool runs inside your browser. Your text is never uploaded."
     : "This tool runs inside your browser. Your files are never uploaded.";
   const local = !(t.chat || t.ai || t.server);
+  $("foot").hidden = local; // the lock line already says it
   setLock(t);
   $("donelock").classList.toggle("hidden", !local);
   $("foot").classList.toggle("hidden", local);
@@ -5894,7 +5901,6 @@ function setLock(t) {
   $("droplockt").textContent = off ? (net ? "You’re offline. This tool may need the internet." : "You’re offline. This tool still works.")
     : local ? "Stays on this device. Nothing is uploaded." : t.chat || t.ai ? "Read by an AI through our server. Details below." : "Sent to our server, deleted right after.";
   $("droplock").classList.toggle("srv", !local || (off && net));
-  $("offnote").hidden = off || net || !("serviceWorker" in navigator) || location.protocol === "file:";
 }
 addEventListener("online", () => current && setLock(TOOLS[current]));
 addEventListener("offline", () => current && setLock(TOOLS[current]));
@@ -5914,7 +5920,7 @@ function renderHelp(t) {
   if (t.key === "sign") qs.push(["Why does it open on the last page?", "Signatures usually go at the end, so it starts there. Use the arrows above the page to move to another one."]);
   if (t.batch) qs.push(["Can I do several files at once?", "Yes. Add as many as you like. Each one is done on its own, and you get them all back in one ZIP."]);
   if (t.fileRotate) qs.push(["A page is sideways. Can I fix it?", "Yes. Press ↻ next to the file to turn it 90° to the right. Click the small preview to see it bigger first."]);
-  qs.push(["Are my files uploaded?", $("foot").textContent]);
+  qs.push(["Are my files uploaded?", $("foot").textContent + (t.server || t.ai || t.chat || NEEDS_NET.has(t.key) || !("serviceWorker" in navigator) || location.protocol === "file:" ? "" : " It works offline too. Try it with Wi-Fi off.")]);
   if (!t.textOnly) qs.push(["Is there a size limit?", t.server || t.ai || t.chat
     ? "Very large files take longer to send and may be refused by the server. If that happens, try a smaller file, or compress it first."
     : "There’s no fixed limit. The work happens on your device, so very large files (hundreds of MB) can be slow or run out of memory, especially on a phone."]);
@@ -5977,6 +5983,7 @@ async function addFiles(list) {
   for (const entry of entries) {
     const f = entry.file;
     try {
+      if (t.kind === "pdf") await needPdfLib(); else await needPdfLib().catch(() => {});
       if (t.kind === "pdf" && t.inspect !== false) {
         entry.bytes = new Uint8Array(await f.arrayBuffer());
         try { entry.pages = await T.pageCount(entry.bytes); }
@@ -5994,7 +6001,7 @@ async function addFiles(list) {
     } catch (err) {
       const heic = t.kind === "image" && (/\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type));
       entry.problem = heic && !(err instanceof T.UserError) ? "This HEIC photo couldn’t be opened. Export or share it as JPG first."
-        : err instanceof T.UserError ? err.message.replace(/Couldn't open "[^"]*"/, "Couldn't open this file") : `Couldn’t read this file. It may be damaged, or it may not really be ${k.what}.`;
+        : err instanceof T.UserError ? err.message.replace(/Couldn’t open "[^"]*"/, "Couldn’t open this file") : `Couldn’t read this file. It may be damaged, or it may not really be ${k.what}.`;
       if (!heic && /password/i.test(entry.problem) && t.inspect !== false) {
         entry.problem = "This PDF is password protected. " + (TOOLS.unlock ? "Remove it with the Unlock PDF tool, then add the file again." : "Remove the password, then add the file again.");
       }
@@ -6051,6 +6058,7 @@ function renderFiles() {
   const t = TOOLS[current], ul = $("files");
   ul.innerHTML = "";
   $("count").textContent = files.length + (files.length === 1 ? " file" : " files");
+  $("clearall").classList.toggle("hidden", files.length < 2); // one file has its own Remove
   files.forEach((f, i) => {
     const li = document.createElement("li"); li.className = "row"; li.dataset.id = f.id;
     if (f.rot) li.style.setProperty("--rot", f.rot + "deg");
@@ -6601,6 +6609,7 @@ $("run").onclick = async () => {
   // Cancel works between steps: the next progress update stops the job, and a late result is thrown away.
   const ctx = { progress: (x) => { if (!live()) throw new Cancelled(); showProgress(x); }, note: (x) => { if (live()) noteText = x; } };
   try {
+    if (!t.textOnly) await needPdfLib();
     const out = await t.run(files, optValues, ctx);
     if (!live()) return;
     uniqueNames(out);
@@ -6780,7 +6789,7 @@ function nextSteps(t, r, blobOf) {
   const type = (r.blob && r.blob.type) || r.mime || "";
   const isPdf = type === "application/pdf" || /\.pdf$/i.test(r.name), isImg = /^image\/(jpeg|png|webp)/.test(type);
   const pool = isPdf ? ["compress", "sign", "pagenum", "watermark", "split", "rotate", "protect"] : isImg ? ["compressimg", "resize", "images", "cropimg"] : [];
-  const keys = pool.filter((k) => TOOLS[k] && k !== t.key).slice(0, 5);
+  const keys = pool.filter((k) => TOOLS[k] && k !== t.key).slice(0, 3);
   if (!keys.length) return;
   $("nrow").replaceChildren(...keys.map((k) => {
     const b = document.createElement("button"); b.type = "button"; b.innerHTML = svg(ICON_BY_KEY[k]); b.append(TOOLS[k].name);
@@ -6918,20 +6927,22 @@ $("edit").onclick = () => { clearResults(); showingDone = false; stage(); };
   const root = document.documentElement, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hero = document.querySelector(".hero"), cv = document.getElementById("gl");
   // ---- WebGL metaball hero (original shader) ----
-  const gl = cv.getContext("webgl", { alpha:true, premultipliedAlpha:true, antialias:false });
-  if (gl) {
+  // The blobs' centres are worked out once per frame here, and each pixel gets its slope from the same pass as its
+  // height, so a frame costs about a fifth of a plain version. It starts after the page has loaded, only when the
+  // hero is on screen, and stops while it's hidden, scrolled away or paused.
+  const startGL = () => {
+    const gl = cv.getContext("webgl", { alpha:true, premultipliedAlpha:true, antialias:false });
+    if (!gl) return cv.remove();
     const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
     const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 R;uniform float T;uniform vec2 M;uniform float S;
-    float F(vec2 p){float f=0.;for(int i=0;i<6;i++){float k=float(i);
-      vec2 c=vec2(sin(T*.3+k*1.7)*.7+.5,cos(T*.37+k*2.3)*.42-S*(.1+k*.06));f+=.05/(dot(p-c,p-c)+.004);}
-      f+=.09/(dot(p-M,p-M)+.004);return f;}
-    void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;float f=F(u);vec2 e=vec2(.004,0.);
-      vec2 g=vec2(F(u+e.xy)-F(u-e.xy),F(u+e.yx)-F(u-e.yx));
+uniform vec2 R;uniform float T;uniform vec2 M;uniform vec2 C[6];
+    void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y,g=vec2(0.),v;float f=0.,q;
+      for(int i=0;i<6;i++){v=u-C[i];q=1./(dot(v,v)+.004);f+=.05*q;g-=.1*q*q*v;}
+      v=u-M;q=1./(dot(v,v)+.004);f+=.09*q;g-=.18*q*q*v;g*=.008;
       float d=clamp((f-1.)/3.,0.,1.);vec3 n=normalize(vec3(-normalize(g+1e-5)*(1.-d),d*1.1+.2));
       vec3 l=normalize(vec3(-.4,.6,.7));float df=max(dot(n,l),0.);float sp=pow(max(dot(reflect(-l,n),vec3(0.,0.,1.)),0.),22.);
       vec3 a=vec3(.92,.2,.2),b=vec3(.85,.42,.1);vec3 base=mix(a,b,clamp(u.x*.4+.5+sin(T*.2+u.y)*.2,0.,1.));
@@ -6939,44 +6950,59 @@ uniform vec2 R;uniform float T;uniform vec2 M;uniform float S;
       vec3 col=base*(.22+.95*df)+sp*.6;gl_FragColor=vec4(col*m+base*gw,m+gw);}`;
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+    const par = gl.getExtension("KHR_parallel_shader_compile");
+    const ready = () => {
+      if (par && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR)) return setTimeout(ready, 30); // still compiling: don't block the page
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return cv.remove();
       gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      const U = (n) => gl.getUniformLocation(pr, n); const uR = U("R"), uT = U("T"), uM = U("M"), uS = U("S");
-      let w = 1, h = 1, mx = 0.4, my = 0, tx = 0.4, ty = 0, t = 0, last = performance.now(), vis = true;
-      const size = () => { const d = Math.min(devicePixelRatio || 1, 1.25), r = hero.getBoundingClientRect(); w = cv.width = Math.max(2, r.width * d | 0); h = cv.height = Math.max(2, r.height * d | 0); gl.viewport(0, 0, w, h); };
+      const U = (n) => gl.getUniformLocation(pr, n); const uR = U("R"), uT = U("T"), uM = U("M"), uC = U("C"), C = new Float32Array(12);
+      let w = 1, h = 1, mx = 0.4, my = 0, tx = 0.4, ty = 0, t = 0, last = 0, vis = true, raf = 0;
+      const paint = () => {
+        const T = (t % 400) + 3, S = Math.min(scrollY / innerHeight, 1.5);
+        for (let k = 0; k < 6; k++) { C[k * 2] = Math.sin(T * .3 + k * 1.7) * .7 + .5; C[k * 2 + 1] = Math.cos(T * .37 + k * 2.3) * .42 - S * (.1 + k * .06); }
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(uR, w, h); gl.uniform1f(uT, T); gl.uniform2f(uM, mx, my); gl.uniform2fv(uC, C);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const size = () => { const d = Math.min(devicePixelRatio || 1, 1.25), r = hero.getBoundingClientRect(), W = r.width * d | 0, H = r.height * d | 0;
+        if (W < 2 || H < 2 || (W === w && H === h)) return; w = cv.width = W; h = cv.height = H; gl.viewport(0, 0, w, h); paint(); };
+      const on = () => vis && !reduce && !root.classList.contains("paused");
+      const draw = (now) => {
+        raf = 0; if (!on()) return;
+        t += Math.min((now - last) / 1000, .05); last = now; mx += (tx - mx) * .08; my += (ty - my) * .08;
+        paint(); raf = requestAnimationFrame(draw);
+      };
+      const kick = () => { if (!raf && on()) { last = performance.now(); raf = requestAnimationFrame(draw); } };
       size(); addEventListener("resize", size);
       hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); tx = ((e.clientX - r.left) * 2 - r.width) / r.height; ty = -((e.clientY - r.top) * 2 - r.height) / r.height; });
-      new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(hero);
-      const draw = (now) => {
-        const dt = Math.min((now - last) / 1000, .05); last = now;
-        if (vis && !(root.classList.contains("paused"))) {
-          t += dt; mx += (tx - mx) * .08; my += (ty - my) * .08;
-          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.uniform2f(uR, w, h); gl.uniform1f(uT, (t % 400) + 3); gl.uniform2f(uM, mx, my); gl.uniform1f(uS, Math.min(scrollY / innerHeight, 1.5));
-          gl.drawArrays(gl.TRIANGLES, 0, 3);
-        }
-        if (!reduce) requestAnimationFrame(draw);
-      };
-      requestAnimationFrame(draw);
-      if (reduce) requestAnimationFrame(draw);
-    } else cv.remove();
-  } else cv.remove();
+      new IntersectionObserver((es) => { vis = es[es.length - 1].isIntersecting; if (vis) { size(); kick(); } }).observe(hero);
+      new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ["class"] });
+      kick(); cv.classList.add("on");
+    };
+    ready();
+  };
+  const heroSeen = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { heroSeen.disconnect(); afterLoad(() => window.requestIdleCallback ? requestIdleCallback(startGL, { timeout: 600 }) : setTimeout(startGL, 50)); } });
+  heroSeen.observe(hero);
   if (reduce) return;
   // ---- cursor ring ----
   const cur = document.getElementById("cur");
   if (matchMedia("(hover:hover)").matches) {
-    let cx = 0, cy = 0, px = 0, py = 0;
-    addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; cur.classList.add("on"); cur.classList.toggle("big", !!e.target.closest("a,button,.card,input,label,select")); }, { passive: true });
+    let cx = 0, cy = 0, px = 0, py = 0, on = false;
+    const f = () => { cx += (px - cx) * .18; cy += (py - cy) * .18; cur.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)";
+      on = Math.abs(px - cx) + Math.abs(py - cy) > .2; if (on) requestAnimationFrame(f); };
+    addEventListener("pointermove", (e) => { if (root.classList.contains("in-tool")) return; px = e.clientX; py = e.clientY; if (!on) { on = true; requestAnimationFrame(f); } cur.classList.add("on"); cur.classList.toggle("big", !!e.target.closest("a,button,.card,input,label,select")); }, { passive: true });
     document.addEventListener("mouseleave", () => cur.classList.remove("on"));
-    (function f() { cx += (px - cx) * .18; cy += (py - cy) * .18; cur.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)"; requestAnimationFrame(f); })();
   }
   // ---- magnetic hero buttons ----
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return;
-    document.querySelectorAll(".hero-actions .btn, .qcard").forEach((b) => { const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), card = b.classList.contains("qcard");
-      const near = card ? Math.abs(dx) < r.width / 2 + 18 && Math.abs(dy) < r.height / 2 + 18 : Math.hypot(dx, dy) < 110;
-      b.style.transform = near ? "translate(" + (dx * (card ? .14 : .25)).toFixed(1) + "px," + (dy * (card ? .22 : .35)).toFixed(1) + "px)" : ""; }); }, { passive: true });
+  let mag = 0, mvx = 0, mvy = 0;
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || root.classList.contains("in-tool") || scrollY > innerHeight) return;
+    mvx = e.clientX; mvy = e.clientY; if (mag) return;
+    mag = requestAnimationFrame(() => { mag = 0;
+      const all = [...document.querySelectorAll(".qcard")].map((b) => [b, b.getBoundingClientRect()]); // measure all, then move
+      for (const [b, r] of all) { const dx = mvx - (r.left + r.width / 2), dy = mvy - (r.top + r.height / 2);
+        b.style.transform = Math.abs(dx) < r.width / 2 + 18 && Math.abs(dy) < r.height / 2 + 18 ? "translate(" + (dx * .14).toFixed(1) + "px," + (dy * .22).toFixed(1) + "px)" : ""; } }); }, { passive: true });
   // ---- scroll-driven marquee ----
   const b1 = document.getElementById("b1"), b2 = document.getElementById("b2"), band = b1.parentNode; let tk = false;
   const mq = () => { tk = false; const y = band.getBoundingClientRect().top - innerHeight; b1.style.transform = "translateX(" + (y * .45).toFixed(0) + "px)"; b2.style.transform = "translateX(" + (-y * .45 - 900).toFixed(0) + "px)"; };
