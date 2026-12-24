@@ -26,15 +26,5 @@ if (tools.length < 20) throw new Error(`Found only ${tools.length} tools in inde
 const slugs = new Set(tools.map((t) => t.slug));
 if (slugs.size !== tools.length) throw new Error("Two tools have the same address (slug).");
 
-// Each tool's how-to guide (app/static/guides.json), which the Worker writes into that tool's page.
-const guides = JSON.parse(readFileSync(new URL("../app/static/guides.json", import.meta.url), "utf8"));
-const keys = new Set(tools.map((t) => t.key));
-for (const [key, g] of Object.entries(guides)) {
-  const t = tools.find((x) => x.key === key);
-  if (!t) { console.warn(`guides.json: "${key}" isn't a tool on Cloudflare; skipped.`); continue; }
-  if (!g.howTo || !g.intro || !Array.isArray(g.steps) || !g.steps.length) throw new Error(`guides.json: "${key}" needs howTo, intro and steps.`);
-  t.guide = { ...g, related: (g.related || []).filter((k) => keys.has(k)) };
-}
-
 writeFileSync(new URL("./src/tools.json", import.meta.url), JSON.stringify(tools, null, 1) + "\n");
-console.log(`tools.json: ${tools.length} tools, ${tools.filter((t) => t.guide).length} with a guide`);
+console.log(`tools.json: ${tools.length} tools`);

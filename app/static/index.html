@@ -533,18 +533,6 @@ if (location.protocol !== "file:") window.healthCheck = fetch("api/health", { ca
   .pvbody { min-height:200px; display:grid; place-items:center; }
   .pvc { display:block; max-width:100%; height:auto; background:#fff; border-radius:4px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
   /* questions under each tool */
-  .tguide { max-width:860px; margin:44px auto 0; }
-  .tguide h2 { font-size:1.3rem; margin-bottom:10px; }
-  .tg-intro { color:var(--muted); max-width:66ch; margin:0 0 18px; }
-  .tg-steps { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:tg; }
-  .tg-steps li { counter-increment:tg; position:relative; padding:14px 18px 14px 58px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--muted); }
-  .tg-steps li::before { content:counter(tg); position:absolute; left:16px; top:13px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; font-size:.9rem; }
-  .tg-steps b { color:var(--ink); }
-  .tg-rel { margin-top:22px; }
-  .tg-rel h3 { font-size:1rem; margin:0 0 10px; }
-  .tg-rel ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
-  .tg-rel a { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--panel); text-decoration:none; font-weight:600; }
-  .tg-rel a:hover { border-color:var(--accent); color:var(--accent); }
   .tfaq { max-width:860px; margin:44px auto 0; }
   .tfaq h2 { font-size:1.3rem; margin-bottom:14px; }
   @media (prefers-reduced-motion:reduce) { .scene { height:auto; } .pin { position:static; height:auto; padding:80px 0; } #wipe { display:none; } }
@@ -1027,8 +1015,6 @@ function face(b, t) {
     <!-- Outside the stages so it also shows on the drop screen (e.g. "that isn’t a PDF"). -->
     <div id="msg" role="status" aria-live="polite"></div>
     <p class="note" id="foot"></p>
-    <!-- Filled from guides.json: by the Worker for the tool at this address (so search engines read it), and by renderGuide() when you switch tools. -->
-    <section class="tguide" id="tguide" aria-labelledby="tguideh" hidden></section>
     <section class="tfaq" aria-labelledby="tfaqh"><h2 id="tfaqh">Questions about this tool</h2><div id="tfaqlist"></div></section>
   </div>
 </div>
@@ -5864,34 +5850,7 @@ function select(key) {
   $("files").classList.toggle("hidden", !!t.textOnly);
   $("urlrow").classList.toggle("hidden", !t.url); $("urlin").value = "";
   clearResults(); setMsg("");
-  renderFiles(); renderOpts(); refresh(); renderHelp(t); renderGuide(t);
-}
-// "How to …" steps, intro and related tools, from guides.json. On a tool's own address the Worker has already
-// written this tool's guide into the page; switching tools inside the page fills it here.
-let GUIDES = null;
-function renderGuide(t) {
-  const box = $("tguide");
-  if (box.dataset.key === t.key) { box.hidden = false; return; }
-  box.hidden = true; box.replaceChildren(); delete box.dataset.key;
-  if (location.protocol === "file:") return;
-  (GUIDES ||= fetch("/guides.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({ })))
-    .then((all) => {
-      const g = all[t.key]; if (!g || current !== t.key) return;
-      const h = document.createElement("h2"); h.id = "tguideh"; h.textContent = g.howTo;
-      const p = document.createElement("p"); p.className = "tg-intro"; p.textContent = g.intro;
-      const ol = document.createElement("ol"); ol.className = "tg-steps";
-      for (const [lead, rest] of g.steps) { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = lead; li.append(b, " " + rest); ol.append(li); }
-      box.append(h, p, ol);
-      const rel = (g.related || []).filter((k) => LIST.some((x) => x.key === k));
-      if (rel.length) {
-        const d = document.createElement("div"); d.className = "tg-rel";
-        const h3 = document.createElement("h3"); h3.textContent = "Related tools";
-        const ul = document.createElement("ul");
-        for (const k of rel) { const li = document.createElement("li"), a = document.createElement("a"); a.href = toolHref(k); a.textContent = TOOLS[k].name; li.append(a); ul.append(li); }
-        d.append(h3, ul); box.append(d);
-      }
-      box.dataset.key = t.key; box.hidden = false;
-    });
+  renderFiles(); renderOpts(); refresh(); renderHelp(t);
 }
 // The lock line under the drop zone, and what happens without internet.
 const NEEDS_NET = new Set(["ocr", "jpg2word", "scan", "heic2jpg", "word2pdf"]); // these fetch extra parts the first time they're used

@@ -252,27 +252,12 @@ async function sitePage(env, url, tool) {
       .on('meta[name="description"]', set("content", desc))
       .on('meta[property="og:title"]', set("content", title))
       .on('meta[property="og:description"]', set("content", desc))
-      .on("section#tguide", { element(el) {
-        if (!tool.guide) return;
-        el.setInnerContent(guideHtml(tool.guide), { html: true }); el.setAttribute("data-key", tool.key); el.removeAttribute("hidden");
-      } })
       .on("h1#title", { element(el) { el.setInnerContent(tool.title); } })
       .on("p#blurb", { element(el) { el.setInnerContent(tool.blurb); } });
   }
   const out = pageHeaders(rw.transform(res), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" });
   out.headers.delete("ETag"); // the asset's ETag belongs to the unchanged file
   return out;
-}
-
-// A tool's how-to guide as HTML. Same markup as renderGuide() in index.html, which takes over when you switch tools.
-const TOOL_BY_KEY = new Map(TOOL_LIST.map((t) => [t.key, t]));
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-function guideHtml(g) {
-  const steps = g.steps.map(([lead, rest]) => `<li><b>${esc(lead)}</b> ${esc(rest)}</li>`).join("");
-  const rel = g.related.map((k) => TOOL_BY_KEY.get(k)).filter(Boolean)
-    .map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a></li>`).join("");
-  return `<h2 id="tguideh">${esc(g.howTo)}</h2><p class="tg-intro">${esc(g.intro)}</p><ol class="tg-steps">${steps}</ol>`
-    + (rel ? `<div class="tg-rel"><h3>Related tools</h3><ul>${rel}</ul></div>` : "");
 }
 
 // schema.org data for search engines. No ratings or reviews: the site has none, and inventing them breaks
